@@ -1,0 +1,144 @@
+/* App shell, responsive layout, and color scheme toggle. Values come from design-system tokens. */
+
+.shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 100%;
+}
+
+.shell-header,
+.shell-main,
+.shell-footer {
+  width: 100%;
+  max-width: 90rem;
+  margin-inline: auto;
+  padding-inline: var(--space-4);
+}
+
+.shell-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-block: var(--space-5, 1.5rem) var(--space-4);
+}
+
+.shell-header-text {
+  min-width: 0;
+  flex: 1 1 16rem;
+}
+
+.shell-title {
+  font-family: var(--font-display);
+  overflow-wrap: anywhere;
+}
+
+.shell-tagline {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-secondary);
+}
+
+.shell-main {
+  flex: 1;
+  min-width: 0;
+  padding-block: var(--space-4);
+}
+
+.shell-main:focus {
+  outline: none;
+}
+
+.shell-footer {
+  padding-block: var(--space-4);
+  color: var(--color-text-secondary);
+}
+
+.shell-footer p {
+  margin: 0;
+}
+
+.shell-skip {
+  position: absolute;
+  left: var(--space-2);
+  top: 0;
+  z-index: 10;
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text-primary);
+  background: var(--color-surface-raised);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-2);
+  transform: translateY(-200%);
+}
+
+.shell-skip:focus {
+  transform: translateY(var(--space-2));
+}
+
+/* Color scheme toggle: segmented radio group with 44px targets (Req 13.7). */
+.scheme-toggle {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.scheme-toggle-legend {
+  padding: 0;
+  margin-bottom: var(--space-1);
+  color: var(--color-text-secondary);
+}
+
+.scheme-toggle-options {
+  display: inline-flex;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-2);
+  overflow: hidden;
+}
+
+.scheme-toggle-option {
+  position: relative;
+  display: block;
+}
+
+.scheme-toggle-option input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.scheme-toggle-face {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 var(--space-3);
+  background: var(--color-surface-raised);
+  color: var(--color-text-primary);
+}
+
+.scheme-toggle-option input:checked + .scheme-toggle-face {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 700;
+}
+
+.scheme-toggle-option input:focus-visible + .scheme-toggle-face {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: -3px;
+}
+
+@media (min-width: 640px) {
+  .shell-header,
+  .shell-main,
+  .shell-footer {
+    padding-inline: var(--space-6, 2rem);
+  }
+}

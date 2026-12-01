@@ -1,0 +1,81 @@
+/* Global styles. All values come from the generated token variables. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  /* Respect user text size (Req 12.9); 100% keeps 1rem = browser default. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text-primary);
+  font-family: var(--font-text);
+  font-size: max(16px, 1rem);
+  line-height: var(--line-height-body, 1.5);
+  font-weight: 400;
+  /* Tabular figures so digits align in columns (Req 10.3). */
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: 'tnum' 1, 'lnum' 1;
+  overflow-x: hidden;
+}
+
+/* Body copy measure: 45-85 characters (Req 10.5). */
+p,
+li,
+dd,
+blockquote {
+  max-width: var(--measure, 68ch);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  line-height: 1.2;
+  margin: 0;
+}
+
+h1 {
+  font-size: var(--font-size-heading);
+}
+h2 {
+  font-size: var(--font-size-title);
+}
+
+.numeric,
+[data-numeric],
+table {
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: 'tnum' 1, 'lnum' 1;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+img,
+svg,
+canvas {
+  max-width: 100%;
+}
+
+/* Reduced motion: no movement; transitions become a short opacity fade (Req 11.7). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: var(--duration-reduced-fade) !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: var(--duration-reduced-fade) !important;
+    scroll-behavior: auto !important;
+  }
+}

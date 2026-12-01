@@ -1,0 +1,479 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Scaffold the project and tooling": [
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796098633151
+      },
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796098648737
+      },
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796099074688
+      }
+    ],
+    "1.2 Implement the Design_System token module and global styles": [
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796098633289
+      },
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796099080683
+      },
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796099341729
+      }
+    ],
+    "2.1 Define domain types, Zod schemas, and `validateActivityEntry`": [
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796098633353
+      },
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796099347781
+      },
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796099425491
+      }
+    ],
+    "3.1 Create the Emission_Factor_Table and global average reference": [
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796098633471
+      },
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796099431566
+      },
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796099504938
+      }
+    ],
+    "3.2 Implement `normalizePeriod` and `calculateFootprint`": [
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796098633561
+      },
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796099511223
+      },
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796099578054
+      }
+    ],
+    "4. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796098633646
+      },
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796099590360
+      },
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796099665463
+      }
+    ],
+    "5.1 Implement `rankContributors`": [
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796098633703
+      },
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796099677027
+      },
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796099789335
+      }
+    ],
+    "5.4 Implement `generateRecommendations`, adoption projection, and dismissal filtering": [
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796098633786
+      },
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796099677683
+      },
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796099789863
+      }
+    ],
+    "5.10 Implement `explainRecommendation`, the aggregated payload builder, and the server proxy": [
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796098633852
+      },
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796099802908
+      },
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796099923469
+      }
+    ],
+    "6.1 Implement the `DataStore` over IndexedDB with a localStorage fallback": [
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796098633916
+      },
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796099678220
+      },
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796099790491
+      }
+    ],
+    "6.5 Implement JSON backup export, the pretty-printer, and import": [
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796098633974
+      },
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796099803333
+      },
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796099923827
+      }
+    ],
+    "7. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796098634034
+      },
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796099930116
+      },
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796100026647
+      }
+    ],
+    "8.1 Build the Entry_Form components": [
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796098634090
+      },
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796100033362
+      },
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796100321781
+      }
+    ],
+    "9.1 Implement app state and recalculation": [
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796098634150
+      },
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796100327624
+      },
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796100447214
+      }
+    ],
+    "9.2 Build `FootprintHeadline`": [
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796098634214
+      },
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796100453576
+      },
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796100656179
+      }
+    ],
+    "9.3 Build the custom SVG charts with text alternatives": [
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796098634271
+      },
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796100454105
+      },
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796100658559
+      },
+      {
+        "executionId": "d3235edc-d37a-414a-a6f9-b12ab4ce9042",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796101488272
+      },
+      {
+        "executionId": "d3235edc-d37a-414a-a6f9-b12ab4ce9042",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796101881489
+      }
+    ],
+    "9.5 Build `ContributorList` with Category filtering": [
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796098634333
+      },
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796100454930
+      },
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796100656938
+      }
+    ],
+    "9.7 Build `RecommendationList`": [
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796098634402
+      },
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796100455702
+      },
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796100657734
+      }
+    ],
+    "9.8 Build `ExportControl` and `FactorTableNotice`": [
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796098634505
+      },
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796100456384
+      },
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796100655677
+      }
+    ],
+    "9.10 Add section error boundaries, loading, and error states": [
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796098634563
+      },
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796100664654
+      },
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796100765254
+      }
+    ],
+    "9.11 Add motion to the Dashboard": [
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796098634621
+      },
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796100765690
+      },
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796101000832
+      }
+    ],
+    "10.1 Wire the app shell and responsive layout": [
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796098634679
+      },
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796101007026
+      },
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796101159793
+      }
+    ],
+    "10.2 Add offline support and performance tuning": [
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796098634738
+      },
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796101007481
+      },
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796101160248
+      }
+    ],
+    "11. Final checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796098634796
+      },
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796101166984
+      },
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796101220276
+      }
+    ],
+    "1. Set up project structure and Design_System": [
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796099341790
+      }
+    ],
+    "2. Implement domain types and validation": [
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796099425556
+      }
+    ],
+    "3. Implement the Emission_Calculator": [
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796099578126
+      }
+    ],
+    "5. Implement ranking and the Recommendation_Engine": [
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796099923555
+      }
+    ],
+    "6. Implement the Data_Store and backup serialization": [
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796099923892
+      }
+    ],
+    "8. Build the Entry_Form": [
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796100321846
+      }
+    ],
+    "9. Build the Dashboard": [
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796101000915
+      }
+    ],
+    "10. Integration, responsive layout, and offline support": [
+      {
+        "executionId": "a2d6fdf0-afc1-445f-b82d-c1d1220ec0cd",
+        "chatSessionId": "sess_ae8a3fcb-9217-442a-be76-bc0614981959",
+        "timestamp": 1796101160290
+      }
+    ]
+  }
+}

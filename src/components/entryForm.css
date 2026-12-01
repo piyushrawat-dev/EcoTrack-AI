@@ -1,0 +1,299 @@
+/* Entry_Form styles. Every value comes from design-system token variables (Req 9.2, 9.4). */
+
+.ef {
+  --ef-category: var(--color-accent);
+  display: grid;
+  gap: var(--space-5);
+  max-width: 44rem;
+  padding: var(--space-5);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-border);
+  border-left: var(--space-2) solid var(--ef-category);
+  border-radius: var(--radius-3);
+  box-shadow: var(--elevation-1);
+}
+
+.ef-title {
+  font-size: var(--font-size-title);
+}
+
+/* Category picker ------------------------------------------------------- */
+
+.ef-categories {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.ef-label {
+  display: block;
+  margin-bottom: var(--space-2);
+  font-size: var(--font-size-body);
+  font-weight: 500;
+}
+
+.ef-required {
+  color: var(--color-text-secondary);
+  font-weight: 400;
+  font-size: var(--font-size-caption);
+}
+
+.ef-category-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-2);
+}
+
+.ef-category {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+
+/* The native radio stays focusable and clickable but is visually replaced by the card. */
+.ef-category input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.ef-category-face {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  min-width: 44px;
+  padding: var(--space-2) var(--space-4);
+  color: var(--color-text-primary);
+  background: var(--color-surface-raised);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-3);
+  transition:
+    background-color var(--duration-fast) var(--easing-standard),
+    border-color var(--duration-fast) var(--easing-standard);
+}
+
+.ef-category-face svg {
+  flex: none;
+  color: var(--ef-cat);
+}
+
+.ef-category:hover .ef-category-face {
+  border-color: var(--ef-cat);
+}
+
+.ef-category input:checked + .ef-category-face {
+  border-color: var(--ef-cat);
+  background: color-mix(in srgb, var(--ef-cat) 16%, var(--color-surface));
+  font-weight: 600;
+}
+
+/* A check mark shows the selected state without relying on color alone (Req 12.6). */
+.ef-category input:checked + .ef-category-face::after {
+  content: '\2713';
+  margin-left: auto;
+  color: var(--ef-cat);
+  font-weight: 700;
+}
+
+.ef-category input:focus-visible + .ef-category-face {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Fields ----------------------------------------------------------------- */
+
+/* One field per row below 640px (Req 13.4). */
+.ef-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+}
+
+.ef-field {
+  min-width: 0;
+}
+
+.ef-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+}
+
+.ef-control {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  font: inherit;
+  color: var(--color-text-primary);
+  background: var(--color-bg);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-2);
+}
+
+.ef-input-wrap .ef-control {
+  padding-right: var(--space-7, 3rem);
+}
+
+.ef-suffix {
+  position: absolute;
+  top: 0;
+  right: var(--space-3);
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  color: var(--color-text-secondary);
+  pointer-events: none;
+}
+
+.ef-control:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.ef-field--invalid .ef-control {
+  border-color: var(--color-text-primary);
+  border-style: dashed;
+}
+
+.ef-hint {
+  margin: var(--space-1) 0 0;
+  font-size: var(--font-size-caption);
+  color: var(--color-text-secondary);
+}
+
+/* Inline error next to its field; the "!" mark means color is not the only cue (Req 12.6). */
+.ef-error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: var(--space-1) 0 0;
+  font-size: var(--font-size-caption);
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.ef-error-mark {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--color-bg);
+  background: var(--color-text-primary);
+  border-radius: var(--radius-5);
+  font-size: var(--font-size-caption);
+  line-height: 1;
+}
+
+/* Summary and status -------------------------------------------------- */
+
+.ef-summary-region:empty {
+  display: none;
+}
+
+.ef-summary {
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface-raised);
+  border: 2px solid var(--color-text-primary);
+  border-radius: var(--radius-3);
+}
+
+.ef-summary-title {
+  margin: 0 0 var(--space-1);
+  font-weight: 600;
+}
+
+.ef-summary ul {
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+.ef-save-error {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  font-weight: 600;
+  background: var(--color-surface-raised);
+  border: 2px solid var(--color-text-primary);
+  border-radius: var(--radius-3);
+}
+
+.ef-status {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+.ef-status:empty {
+  display: none;
+}
+
+/* Buttons ---------------------------------------------------------------- */
+
+.ef-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.ef-button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-5);
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  background: var(--color-surface-raised);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-2);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--easing-standard),
+    border-color var(--duration-fast) var(--easing-standard);
+}
+
+.ef-button:hover:not(:disabled) {
+  border-color: var(--color-text-primary);
+}
+
+.ef-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.ef-button--primary {
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.ef-button--danger {
+  margin-left: auto;
+  border-style: dashed;
+}
+
+@media (min-width: 640px) {
+  .ef-category-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .ef-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .ef-field--wide {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1024px) {
+  .ef-category-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}

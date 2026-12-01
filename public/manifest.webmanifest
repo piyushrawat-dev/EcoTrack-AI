@@ -1,0 +1,11 @@
+{
+  "name": "EcoTrack AI",
+  "short_name": "EcoTrack",
+  "description": "Measure your carbon footprint and get personalized ways to reduce it.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1f7a4d",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

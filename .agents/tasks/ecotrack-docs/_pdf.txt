@@ -1,0 +1,340 @@
+===== internship table of content format.pdf pages=6
+--- page 1
+v  
+TABLE OF CONTENTS 
+DECLARATION ................................................................................................................................................... ii 
+CERTIFICATE .................................................................................................................................................... iii 
+ACKNOWLEDGEMENT .....................................................................................................................................iv 
+LIST OF TABLES .................................................................................................................................................. 7 
+LIST OF FIGURES ............................................................................................................................................... 8 
+LIST OF ABBREVIATION ................................................................................................................................... 9 
+ABSTRACT .......................................................................................................................................................... 10 
+CHAPTER 1 ........................................................................................................................................................... 1 
+INTRODUCTION .................................................................................................................................................. 1 
+1.1 OVERVIEW .......................................................................................................................................... 1 
+1.2 INTRODUCTION TO SENTIMENT ANALYSIS ............................................................................ 4 
+CHAPTER 2 ........................................................................................................................................................ 11 
+LITERATURE SURVEY .................................................................................................................................... 11 
+2.1 PREVIOUS WORK DONE ............................................................................................................... 11 
+CHAPTER 3 ......................................................................................................................................................... 16 
+PROBLEM IDENTIFICATION AND OBJECTIVES ..................................................................................... 16 
+3.1 PROBLEM IDENTIFICATION ....................................................................................................... 16 
+3.2 OBJECTIVES ..................................................................................................................................... 16 
+CHAPTER 4 ......................................................................................................................................................... 18 
+INSIGHTS INTO APPLICATIONS, CHALLENGES AND TOOLS OF SENTIMENT ANALYSIS ........ 18 
+4.1 APPLICATIONS OF SENTIMENT ANALYSIS ............................................................................ 18 
+4.2 CHALLENGES OF SENTIMENT ANALYSIS .............................................................................. 24 
+4.2.1 Subjectivity Detection ......................................................................................................................... 24 
+4.2.2 Computational cost ............................................................................................................................. 25 
+4.2.3 Class Imbalance .................................................................................................................................. 26 
+4.2.4 Data Format Variability ..................................................................................................................... 27 
+4.2.5 Ambiguous and Sarcastic Texts ......................................................................................................... 28 
+4.3 TOOLS OF SENTIMENT ANALYSIS ............................................................................................ 28 
+4.3.1 Emoticons ............................................................................................................................................ 28 
+4.3.2 LIWC ................................................................................................................................................... 29 
+4.3.3 SentiStrengh ........................................................................................................................................ 30 
+4.3.4 Senti WordNet ..................................................................................................................................... 30 
+4.3.5 BuzzTalk .............................................................................................................................................. 30 
+
+--- page 2
+vi  
+4.3.6 HappyGummy ..................................................................................................................................... 31 
+CHAPTER 5 ......................................................................................................................................................... 33 
+APPLICATIONS OF SENTIMENT ANALYSIS IN HEALTHCARE ........................................................... 33 
+5.1 MACHINE LEARNING IN HEALTHCARE .................................................................................. 34 
+5.2 DEEP LEARNING IN HEALTHCARE........................................................................................... 39 
+5.3 MACHINE LEARNING IN SENTIMEN ANALYSIS ................................................................... 41 
+CHAPTER 6 ......................................................................................................................................................... 46 
+INTEGRATING SENTIMENT ANALYSIS ON MEDICAL RECORDS WITH CLINICAL DECISION 
+SUPPORT SYSTEMS.......................................................................................................................................... 46 
+6.1 OVERVIEW ........................................................................................................................................ 46 
+6.2 PREVIOUS WORK DONE ............................................................................................................... 47 
+CHAPTER 7 ......................................................................................................................................................... 51 
+PROPOSED METHODOLOGY ........................................................................................................................ 51 
+7.1 PROPOSED WORK .......................................................................................................................... 51 
+7.1.1 Data Collection and Preprocessing .................................................................................................... 51 
+7.1.1.1 Data Collection .................................................................................................................................... 51 
+CHAPTER 8 ......................................................................................................................................................... 62 
+RESULT AND ANALYSIS ................................................................................................................................. 62 
+8.1 Graphical Results ................................................................................................................................ 62 
+CHAPTER 9 ......................................................................................................................................................... 65 
+CONCLUSION AND FUTURE SCOPE ............................................................................................................ 65 
+REFERENCES ..................................................................................................................................................... 66 
+ 
+  
+
+--- page 3
+vii  
+LIST OF TABLES 
+ 
+ 
+Table 4.1. Sentiment Analysis Tools and their features ...........................................................36 
+ 
+Table 5.1 Categorization of Machine Learning and Deep Learning Algorithms with 
+Applications in Sentiment Analysis .........................................................................................48 
+ 
+Table.7.2.2.1. Load Dataset of Clinical_Notes ........................................................................57 
+ 
+Table 7.2.2.2 Process Text and remove stop word...................................................................58 
+ 
+Table 7.2.3.1 Sentiment Intensity Score ..................................................................................60 
+ 
+Table 7.4.1 Sentiment Intensity score_1 ..................................................................................65 
+ 
+Table 7.4.2 Confusion Matrix and Classification Report .........................................................66 
+  
+--- page 4
+viii  
+LIST OF FIGURES 
+Figure 1.1: A generic visual sentiment analysis framework ...................................................... 10 
+Figure 4.1: Applications of Sentiment Analysis ....................................................................... 19 
+Figure 4.2: Social Networks ..................................................................................................... 20 
+Figure 4.3: Steps in recommendation system ........................................................................... 24 
+Figure 4.4: Challenges of Sentiment Analysis ......................................................................... 25 
+Figure 5.1: Workflow of GANs in medical imaging ................................................................ 24 
+Figure 7.5: Patient Satisfaction by Gender ............................................................................... 60 
+Figure 7.6: SA for Compound Score ........................................................................................ 66 
+Figure 8.1: Patient Satisfaction by Gender ............................................................................... 67 
+Figure 8.2: Overall Patient Satisfaction .................................................................................... 69 
+Figure 8.3: Overall Patient Satisfaction pie chart and Bar chart .............................................. 70 
+  
+--- page 5
+ix  
+LIST OF ABBREVIATION 
+ 
+ 
+ABBREVIATION DEFINITION 
+AI Artificial Intelligence 
+ANNs Artificial Neural Networks 
+BERT Behavioral Emergency Response Team 
+BMI Body Mass Index 
+CDSS Clinical Decision Support Systems 
+CNNs Convolutional Neural Networks 
+DL Deep Learning 
+ECGs Electrocardiogram 
+EHRs Electronic Health Records 
+GANs Generative Adversarial Networks 
+ICU Intensive Care Unit 
+KNN K-Nearest Neighbor 
+LIWC Linguistic Inquiry and Word Count 
+LSTMs Long Short-Term Memory 
+ML Machine Learning 
+MRI Magnetic Resonance Imaging 
+NLP Natural Language Processing 
+PCA Principal Component Analysis 
+RL Reinforcement Learning 
+RNNs Recurrent Neural Networks 
+SA Sentiment Analysis 
+SVD Singular Value Decomposition 
+SVM Support Vector Machine 
+VADER Valence Aware Dictionary and Sentiment Reasoned 
+XAI Explainable AI 
+--- page 6
+x  
+ABSTRACT 
+ 
+By extracting emotional and attitudinal clues from unstructured medical information, sentiment 
+analysis offers a revolutionary possibility to improve patient care through incorporation with 
+Clinical Decision Support Systems (CDSS). The majority of therapeutically relevant information 
+is found in free-text notes authored by medical professionals, even though traditional CDSS 
+mostly depends on organized data like test results and diagnoses. One branch of Natural 
+Language Processing (NLP) called sentiment analysis makes it possible to identify subjective 
+information in clinical narratives, such as worry, hope, or distress. In this work, the use of 
+sentiment analysis— specifically, unsupervised models such as VADER—to evaluate the 
+polarity and tone of patient progress reports, discharge summaries, and doctor's notes is 
+investigated. Clinicians can obtain a more comprehensive understanding of patient conditions, 
+spot early indicators of decline or discontent, and facilitate prompt, individualized therapies by 
+incorporating these insights into CDSS. The suggested paradigm seeks to improve decision-
+making procedures, patient monitoring, and overall healthcare results by bridging the gap 
+between quantitative clinical measures and qualitative insights. 
+Furthermore, by predicting the chance of readmission and improving patient satisfaction 
+measures, this integration can help with risk stratification. For researchers and hospital 
+administrators looking to identify biases in clinical record or monitor longitudinal sentiment 
+patterns, it also offers a useful tool. When it comes to outcome prediction tasks, experimental 
+data show that sentiment-informed CDSS models perform better in terms of accuracy and 
+sensitivity. Scalability across departments and healthcare systems is demonstrated by the 
+framework. Subsequent research endeavors will concentrate on improving sentiment 
+identification algorithms and assessing their immediate effects. 
+ 
+  
+===== Offer Letter.pdf pages=2
+--- page 1
+ 
+Confidential, not to be shared externally.         1 
+AICTE Internship Offer Letter  
+1M1B - AI for Sustainability Virtual Internship 
+ 
+Dear Piyush Rawat, 
+Internship ID: INTERNSHIP_17828984086a44dee80acf6 
+Congratulations! You have been selected for the AI for Sustainability Virtual Internship, offered by 
+1M1B in collaboration with AICTE (National Internship Portal) and co-certified by IBM SkillsBuild. 
+We are pleased to offer you an internship for a period of 6 weeks, from 28th July 2026 to 7th 
+September 2026. This internship offers you the opportunity to develop industry-relevant AI skills, 
+explore the intersection of AI and sustainable development, and work on real-world climate and 
+sustainability challenges using emerging technologies. 
+Internship Highlights 
+● Hands-on learning with AI/ML concepts, LLMs, IBM Granite models, RAG frameworks, and 
+agentic AI systems with IBM Labs. 
+● Explore how AI can support climate action, clean energy, waste reduction, biodiversity, and 
+sustainable cities. 
+● Access to SkillsBuild e-learning Platform with over 80,000 curated courses on technical and 
+professional skills 
+● Design and prototype AI-powered sustainability solutions guided by expert mentors. 
+● Learn directly from AI and emerging tech professionals from IBM and 1M1B. 
+ Expectations 
+● Attend scheduled live sessions and participate actively in workshops. 
+● Complete the guided learning modules on IBM SkillsBuild, self-learning labs, and digital badge 
+requirements. 
+● Submit the final project, including concept note, video, and code repository. 
+● Use a laptop/desktop with stable internet connectivity for all sessions. 
+Upon successful completion of the internship, you will gain AI skill-building experience, receive an 
+official internship certificate. 
+ 
+We look forward to your meaningful contribution to a sustainable future. 
+ 
+Warm regards, 
+1M1B Academia Team 
+ 
+ 
+
+--- page 2
+ 
+Confidential, not to be shared externally.         2 
+Terms & Conditions 
+As a selected intern under the AI for Sustainability Virtual Internship, you are required to adhere to the 
+following terms: 
+● Commitment & Engagement: Interns are required to commit to the 6-week internship with 
+consistent participation in all scheduled sessions and activities. 
+● Professional Conduct: Interns must maintain professionalism, respect, integrity, and responsible 
+behaviour throughout the duration of the internship. 
+● Timely Deliverables: Completion of all assigned tasks, module requirements, badges, and the final 
+project submission is mandatory. 
+● Confidentiality: Interns must not disclose any course materials, session content, tools, or project-
+related discussions without prior written approval from 1M1B. 
+● Ethical Compliance: Interns are expected to uphold high ethical standards, practice academic 
+integrity, and use AI tools responsibly. Any violation may result in termination and withdrawal of 
+certification. 
+● Certificate Criteria: Certification requires mandatory participation in weekly mentor sessions, 
+completion of weekly tasks and milestones, successful completion of the SkillsBuild learning plan, 
+and submission of the final project presentation. 
+● Grounds for Termination: The internship may be discontinued if an intern: 
+○ Fails to remain in communication with mentors or organizers, 
+○ Shows inadequate participation or incomplete progress, or 
+○ Fails to complete the required Guided Learning Experience (GLE). 
+● Public Communications: Any public or online reference to the internship must maintain 
+professionalism. Sharing of proprietary or protected learning content is strictly prohibited. 
+● Unpaid Nature: This is an unpaid internship; no financial remuneration or stipend will be provided. 
+● For any queries, write to: manasa@onemoneb.org 
+ 
+Declaration - 1M1B’s AI for Sustainability Virtual Internship 
+I, Piyush Rawat from Tulas University 
+agree to the above Terms and Conditions for participating in the AI for Sustainability Virtual Internship, 
+implemented by the 1M1B in collaboration with AICTE and IBM SkillsBuild. 
+ 
+Sign: 
+ 
+ 
+Date: 27 July 2026  
+Internship ID: INTERNSHIP_17828984086a44dee80acf6  
+Internship Title: 1M1B | AI FOR SUSTAINABILITY VIRTUAL INTERNSHIP 
+ 
+===== Piyush_Rawat_Certificate.pdf pages=1
+--- page 1
+CERTIFICATE
+OF COMPLETION
+This is to certify that
+has successfully completed the AI for Sustainability Virtual Internship organized  by 1M1B (One Million for One Billion)
+supported by AICTE  in collaboration with IBM SkillsBuild, from July 2026 to September 2026.
+During this internship, the participant gained practical experience in AI, responsible AI use, and key sustainability concepts
+aligned with the UN SDGs. They learned to use Agentic AI and RAG systems to solve real-life problems, demonstrating strong
+problem-solving and impact-driven skills. We congratulate them on their successful completion.
+Manav Subodh
+FOUNDER & CHIEF MENTOR, 1M1B
+Dr Buddha Chandrasekhar
+CHIEF COORDINATING OFFICER
+ALL INDIA COUNCIL FOR TECHNICAL EDUCATION (AICTE)
+Issue Date: 22.09.2026
+AICTE Internship ID: 
+INTERNSHIP_17828984086a44dee80acf6
+Internship listed on Supported by In collaboration with
+from
+Piyush Rawat
+Tulas University
+===== Internship Report - Piyush Rawat.pdf pages=35
+--- page 1
+  
+ 
+ 
+AN INTERNSHIP REPORT 
+ON 
+“AI FOR SUSTAINABILITY: RELEAF AI” 
+Submitted in partial fulfillment of the academic requirements for the award of the 
+degree of 
+BACHELOR OF TECHNOLOGY 
+IN 
+COMPUTER SCIENCE AND ENGINEERING 
+AT 1M1B (ONE MILLION FOR ONE BILLION) 
+Submitted By 
+Piyush Rawat 
+2301020101101 
+Computer Science and Engineering 
+Under the Supervision of 
+Mrs. Anita Rajwanshi 
+Assistant Professor 
+ 
+DEPARTMENT OF COMPUTER SCIENCE AND ENGINEERING 
+TULA'S INSTITUTE, DEHRADUN 
+(Affiliated to VMSB Uttarakhand Technical University, Dehradun) 
+ (Duration of Training: 28 July 2026 to 7 September 2026) 
+ACADEMIC SESSION 2026-2027 
+--- page 2
+ 
+ii 
+DECLARATION 
+I, Piyush Rawat, a student of Bachelor of Technology in Computer Science and Engineering, Roll 
+No. 2301020101101, at Tula's Institute, Dehradun, hereby declare that the Internship Training 
+Report entitled “AI for Sustainability: ReLeaf AI”, submitted in partial fulfilment of the academic 
+requirements for the award of the degree of Bachelor of Technology in Computer Science and 
+Engineering, is a record of my own work carried out during the AI for Sustainability Virtual 
+Internship with 1M1B from 28 July 2026 to 7 September 2026. 
+I further declare that this report has not been submitted, in part or in full, to any other university 
+or institute for the award of any degree or diploma. Wherever the work or ideas of others have 
+been used, they have been acknowledged in the text and in the list of references. 
+ 
+ 
+ 
+Signature: ______________________ 
+Name: Piyush Rawat 
+Roll No.: 2301020101101 
+Date: 01-12-2026 
+Place: Dehradun 
+--- page 3
+ 
+iii 
+CERTIFICATE 
+This is to certify that the Internship Training Report entitled “AI for Sustainability: ReLeaf AI” is 
+a bonafide record of the work carried out by Mr. Piyush Rawat (Roll No. 2301020101101), in 
+partial fulfilment of the requirements for the award of the degree of Bachelor of Technology in 
+Computer Science and Engineering at Tula's Institute, Dehradun, during the academic session 
+2026-2027. 
+The internship was completed with 1M1B (One Million for One Billion), supported by AICTE in 
+collaboration with IBM SkillsBuild, from 28 July 2026 to 7 September 2026 (AICTE Internship 
+ID: INTERNSHIP_17828984086a44dee80acf6). To the best of my knowledge, the report has not 
+been submitted to any other university or institute for the award of any degree or diploma. 
+ 
+ 
+ 
+______________________ 
+Supervisor 
+Mrs. Anita Rajwanshi 
+Assistant Professor 
+Department of Computer Science and 
+Engineering 
+______________________ 
+Head of Department 
+Dr. Sandeep Kumar 
+Department of Computer Science and 
+Engineering 
+ 
+Date: 01-12-2026 
+Place: Dehradun 

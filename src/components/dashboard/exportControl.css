@@ -1,0 +1,106 @@
+/* ExportControl and FactorTableNotice. Values come from design-system tokens. */
+
+.exc,
+.ftn {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  color: var(--color-text-primary);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-3);
+}
+
+.exc-title,
+.ftn-title {
+  font-size: var(--font-size-title);
+}
+
+.exc-actions,
+.exc-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.exc-confirm {
+  padding: var(--space-3);
+  border: 2px dashed var(--color-border);
+  border-radius: var(--radius-2);
+}
+
+.exc-confirm p {
+  flex: 1 1 100%;
+  margin: 0;
+}
+
+.exc-file {
+  display: none;
+}
+
+.exc-button {
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-4);
+  font: inherit;
+  color: var(--color-text-primary);
+  background: var(--color-surface-raised);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-2);
+  cursor: pointer;
+}
+
+.exc-button:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.exc-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.exc-button--primary {
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.exc-button--danger {
+  border-style: dashed;
+}
+
+.exc-status,
+.ftn-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--font-size-body);
+}
+
+.exc-mark,
+.ftn-mark {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  font-weight: 700;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+
+.ftn-version,
+.ftn-citations {
+  margin: 0;
+  font-size: var(--font-size-caption);
+  color: var(--color-text-secondary);
+}
+
+.ftn-citations {
+  /* Long source names or URLs must wrap instead of widening the page at 320px. */
+  overflow-wrap: anywhere;
+  padding-left: var(--space-4);
+}
