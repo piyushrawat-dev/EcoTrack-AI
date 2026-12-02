@@ -29,7 +29,7 @@ async function seed(page: Page) {
 
 async function openDashboard(page: Page, width: number, withData: boolean) {
   await page.setViewportSize({ width, height: 900 });
-  await page.goto('/');
+  await page.goto('/#/app');
   await expect(page.locator('.chart').first()).toBeVisible();
   if (withData) await seed(page);
   // Let layout settle after data-driven renders.

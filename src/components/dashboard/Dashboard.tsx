@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import type { DataStore } from '../../data/dataStore';
 import { REPORTING_PERIODS, type ReportingPeriod } from '../../domain';
+import { GuestModeNotice, SyncStatusIndicator } from '../../auth/AccountControls';
 import { useAppState } from '../../state';
 import { EntryForm } from '../EntryForm';
 import { CategoryBreakdownChart } from './CategoryBreakdownChart';
@@ -31,6 +32,8 @@ export function Dashboard({ store }: DashboardProps) {
 
   return (
     <div className="dashboard">
+      <GuestModeNotice />
+      <SyncStatusIndicator store={store} />
       <div className="dashboard-toolbar">
         <label htmlFor={periodId}>Reporting period</label>
         <select
@@ -74,3 +77,5 @@ export function Dashboard({ store }: DashboardProps) {
     </div>
   );
 }
+
+
