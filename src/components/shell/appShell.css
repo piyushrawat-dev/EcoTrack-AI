@@ -142,3 +142,20 @@
     padding-inline: var(--space-6, 2rem);
   }
 }
+
+.shell-home-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--color-text-secondary);
+}
+.shell-home-link:hover {
+  color: var(--color-text-primary);
+}
+
+.shell-header-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-3);
+}

@@ -17,6 +17,7 @@ export default defineConfig({
           if (/node_modules\/(react|react-dom|scheduler)\//.test(id)) return 'vendor-react';
           if (/node_modules\/(framer-motion|motion-dom|motion-utils)\//.test(id)) return 'vendor-motion';
           if (/node_modules\/(zod|idb)\//.test(id)) return 'vendor-data';
+          if (/node_modules\/@supabase\//.test(id)) return 'vendor-supabase';
           return undefined;
         },
       },
@@ -35,3 +36,4 @@ export default defineConfig({
     include: ['src/**/*.test.{ts,tsx}', 'server/**/*.test.ts'],
   },
 });
+
