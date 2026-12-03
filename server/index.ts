@@ -1,17 +1,46 @@
-import { createServer } from 'node:http';
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { handleExplain } from './explainHandler';
+import { handleQna } from './qnaHandler';
+import { clientKey, createRateLimiter, type RateLimiter } from './rateLimit';
 
 const PORT = Number(process.env.PORT ?? 8787);
-const MAX_BODY_BYTES = 16 * 1024;
+const HOST = process.env.HOST ?? '127.0.0.1';
+const MAX_BODY_BYTES = 32 * 1024;
 
-function send(res: import('node:http').ServerResponse, status: number, body: unknown): void {
-  res.writeHead(status, { 'Content-Type': 'application/json' });
+const MINUTE = 60_000;
+const DAY = 24 * 60 * MINUTE;
+
+interface Route {
+  handle: (body: unknown) => Promise<{ status: number; body: unknown }>;
+  limiter: RateLimiter;
+}
+
+const ROUTES: Record<string, Route> = {
+  '/api/recommendations/explain': {
+    handle: (b) => handleExplain(b),
+    // A dashboard load explains up to 8 recommendations at once.
+    limiter: createRateLimiter({ limit: 30, windowMs: MINUTE }, { limit: 300, windowMs: DAY }),
+  },
+  '/api/qna': {
+    handle: (b) => handleQna(b),
+    limiter: createRateLimiter({ limit: 10, windowMs: MINUTE }, { limit: 100, windowMs: DAY }),
+  },
+};
+
+function send(res: ServerResponse, status: number, body: unknown): void {
+  res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
   res.end(JSON.stringify(body));
 }
 
-createServer((req, res) => {
-  if (req.url !== '/api/recommendations/explain') return send(res, 404, { error: 'Not found' });
+createServer((req: IncomingMessage, res: ServerResponse) => {
+  const path = (req.url ?? '').split('?')[0]!;
+  const route = ROUTES[path];
+  if (!route) return send(res, 404, { error: 'Not found' });
   if (req.method !== 'POST') return send(res, 405, { error: 'Method not allowed' });
+  if (!route.limiter.take(clientKey(req.headers, req.socket.remoteAddress))) {
+    res.setHeader('Retry-After', '60');
+    return send(res, 429, { error: 'Too many requests. Please wait a minute and try again.' });
+  }
 
   const chunks: Buffer[] = [];
   let size = 0;
@@ -32,8 +61,11 @@ createServer((req, res) => {
     } catch {
       return send(res, 400, { error: 'Invalid request' });
     }
-    void handleExplain(parsed).then((r) => send(res, r.status, r.body));
+    route.handle(parsed).then(
+      (r) => send(res, r.status, r.body),
+      () => send(res, 500, { error: 'Server error' }),
+    );
   });
-}).listen(PORT, () => {
-  console.log(`AI explanation proxy listening on :${PORT}`);
+}).listen(PORT, HOST, () => {
+  console.log(`EcoTrack API listening on ${HOST}:${PORT}`);
 });

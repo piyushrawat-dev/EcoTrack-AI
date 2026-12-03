@@ -10,3 +10,5 @@ playwright-report
 Internship PPT/
 .kiro/
 .agents/
+server-dist
+.amplify

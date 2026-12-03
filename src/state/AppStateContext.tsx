@@ -156,6 +156,11 @@ export function AppStateProvider({ store, children }: AppStateProviderProps) {
   return <AppStateContext.Provider value={value}>{children}</AppStateContext.Provider>;
 }
 
+/** Like useAppState, but returns null outside an AppStateProvider (e.g. sign-in screens). */
+export function useOptionalAppState(): AppState | null {
+  return useContext(AppStateContext);
+}
+
 export function useAppState(): AppState {
   const ctx = useContext(AppStateContext);
   if (!ctx) throw new Error('useAppState must be used within an AppStateProvider');

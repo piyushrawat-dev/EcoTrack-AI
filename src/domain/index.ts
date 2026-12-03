@@ -5,3 +5,4 @@ export * from './emissionCalculator';
 export * from './recommendationEngine';
 export * from './contributorRanking';
 export * from './explainRecommendation';
+export * from './askEcoTrack';

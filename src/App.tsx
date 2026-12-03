@@ -3,6 +3,7 @@ import { AccountPage } from './auth/AccountPage';
 import { AuthControls } from './auth/AccountControls';
 import { AuthProvider, ProtectedRoute, useAuth } from './auth/AuthContext';
 import { MigrationPrompt } from './auth/MigrationPrompt';
+import { AskEcoTrack } from './components/assistant/AskEcoTrack';
 import { PasswordResetRequestScreen } from './auth/screens/PasswordResetRequestScreen';
 import { PasswordUpdateScreen } from './auth/screens/PasswordUpdateScreen';
 import { SignInScreen } from './auth/screens/SignInScreen';
@@ -110,25 +111,36 @@ function AppContent() {
   if (route in AUTH_SCREENS) {
     const Screen = AUTH_SCREENS[route as keyof typeof AUTH_SCREENS];
     return (
-      <ProtectedRoute route={route}>
-        <Screen />
-      </ProtectedRoute>
+      <>
+        <ProtectedRoute route={route}>
+          <Screen />
+        </ProtectedRoute>
+        <AskEcoTrack />
+      </>
     );
   }
 
   if (!store || (state.mode === 'restoring' && route !== 'home')) {
     // The home page does not need storage, so a storage failure must not block it.
     if (route === 'home') {
-      return <Home authControls={authControls} />;
+      return (
+        <>
+          <Home authControls={authControls} />
+          <AskEcoTrack />
+        </>
+      );
     }
     return (
-      <AppShell>
-        {error ? (
-          <p role="alert">Storage is unavailable: {error}</p>
-        ) : (
-          <p role="status">Loading your data…</p>
-        )}
-      </AppShell>
+      <>
+        <AppShell>
+          {error ? (
+            <p role="alert">Storage is unavailable: {error}</p>
+          ) : (
+            <p role="status">Loading your data…</p>
+          )}
+        </AppShell>
+        <AskEcoTrack />
+      </>
     );
   }
 
@@ -147,6 +159,7 @@ function AppContent() {
           )}
         </AppShell>
       )}
+      <AskEcoTrack />
       {plan && remoteStore && (
         <MigrationPrompt
           count={plan.entries.length}
