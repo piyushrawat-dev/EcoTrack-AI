@@ -1,23 +1,18 @@
 /**
- * AI explanation proxy handler for POST /api/recommendations/explain.
- * Reads the provider key from environment variables, forwards only aggregated
- * Category totals and the recommendation draft, and returns plain text.
- * Nothing is persisted and request/response bodies are never logged.
+ * AI explanation handler for POST /api/recommendations/explain.
+ * Forwards only aggregated Category totals and the recommendation draft to Amazon Bedrock and
+ * returns plain text. Nothing is persisted and request/response bodies are never logged.
  */
+import { AiNotConfiguredError, bedrockGenerate, type Generate } from './bedrock';
 
 const CATEGORIES = ['electricity', 'transportation', 'products', 'waste'] as const;
-const UPSTREAM_TIMEOUT_MS = 8000;
+// Below the browser's 8 s timeout, so the client gets a clean error instead of an abort.
+const UPSTREAM_TIMEOUT_MS = 7000;
 const MAX_TITLE = 200;
 
 export interface HandlerResult {
   status: number;
   body: { explanation: string } | { error: string };
-}
-
-export interface HandlerEnv {
-  AI_API_KEY?: string;
-  AI_API_URL?: string;
-  AI_MODEL?: string;
 }
 
 interface ValidPayload {
@@ -50,45 +45,35 @@ function validate(input: unknown): ValidPayload | null {
   };
 }
 
+const INSTRUCTIONS =
+  'You write short, friendly explanations for a carbon footprint app called EcoTrack AI. ' +
+  'Answer in exactly 2 short plain-text sentences, with no markdown, lists or headings. ' +
+  'Use only the numbers you are given and do not invent new ones.';
+
 export async function handleExplain(
   rawBody: unknown,
-  env: HandlerEnv = process.env as HandlerEnv,
-  fetchImpl: typeof fetch = fetch,
+  generate: Generate = bedrockGenerate(),
 ): Promise<HandlerResult> {
   const payload = validate(rawBody);
   if (!payload) return { status: 400, body: { error: 'Invalid request' } };
 
-  const key = env.AI_API_KEY;
-  const url = env.AI_API_URL;
-  if (!key || !url) return { status: 503, body: { error: 'AI service not configured' } };
-
   const prompt =
-    `In 2 short sentences, explain to a general reader why this action reduces their carbon footprint.\n` +
+    `Explain to a general reader why this action reduces their carbon footprint.\n` +
     `Action: ${payload.draft.title}\nCategory: ${payload.draft.category}\n` +
     `Estimated saving: ${payload.draft.estimatedSavingKgCo2e.toFixed(1)} kg CO2e\n` +
     `Category totals (kg CO2e): ${JSON.stringify(payload.aggregatedTotals)}`;
 
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);
   try {
-    const res = await fetchImpl(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
-      body: JSON.stringify({
-        model: env.AI_MODEL ?? 'gpt-4o-mini',
-        messages: [{ role: 'user', content: prompt }],
-        max_tokens: 160,
-      }),
-      signal: controller.signal,
+    const text = await generate({
+      instructions: INSTRUCTIONS,
+      messages: [{ role: 'user', content: prompt }],
+      maxOutputTokens: 160,
+      timeoutMs: UPSTREAM_TIMEOUT_MS,
     });
-    if (!res.ok) return { status: 502, body: { error: 'AI service error' } };
-    const data = (await res.json()) as { choices?: Array<{ message?: { content?: unknown } }> };
-    const text = data.choices?.[0]?.message?.content;
-    if (typeof text !== 'string' || text.trim() === '') return { status: 502, body: { error: 'AI service error' } };
+    if (text.trim() === '') return { status: 502, body: { error: 'AI service error' } };
     return { status: 200, body: { explanation: text.trim() } };
-  } catch {
+  } catch (e) {
+    if (e instanceof AiNotConfiguredError) return { status: 503, body: { error: 'AI service not configured' } };
     return { status: 502, body: { error: 'AI service unavailable' } };
-  } finally {
-    clearTimeout(timer);
   }
 }

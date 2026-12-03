@@ -266,11 +266,13 @@ export function Home({ headerControls, authControls }: HomeProps) {
                 fallback), not on an EcoTrack account.
               </li>
               <li>
-                <strong>Minimal AI input.</strong> Only aggregated category totals and recommendation context go to the AI
-                service. Names, emails and free-text notes are never sent.
+                <strong>Minimal AI input.</strong> Only aggregated category totals, your top activity types and recommendation
+                context go to the AI service, along with questions you type in Ask EcoTrack. Names and emails are never
+                sent, and nothing is stored.
               </li>
               <li>
-                <strong>No keys in the browser.</strong> The AI provider key lives in server-side configuration behind a proxy.
+                <strong>No keys in the browser.</strong> AI runs on Amazon Bedrock from server-side code, so the browser
+                holds no AI credentials.
               </li>
               <li>
                 <strong>Exports stay with you.</strong> CSV and JSON files are created on your device and not sent to a third
