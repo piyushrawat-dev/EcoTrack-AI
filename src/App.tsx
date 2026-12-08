@@ -3,7 +3,6 @@ import { AccountPage } from './auth/AccountPage';
 import { AuthControls } from './auth/AccountControls';
 import { AuthProvider, ProtectedRoute, useAuth } from './auth/AuthContext';
 import { MigrationPrompt } from './auth/MigrationPrompt';
-import { AskEcoTrack } from './components/assistant/AskEcoTrack';
 import { PasswordResetRequestScreen } from './auth/screens/PasswordResetRequestScreen';
 import { PasswordUpdateScreen } from './auth/screens/PasswordUpdateScreen';
 import { SignInScreen } from './auth/screens/SignInScreen';
@@ -107,50 +106,60 @@ function AppContent() {
   }, []);
 
   const authControls = <AuthControls />;
+  const isDashboard = route !== 'account' && route !== 'sync-status';
 
   if (route in AUTH_SCREENS) {
     const Screen = AUTH_SCREENS[route as keyof typeof AUTH_SCREENS];
     return (
-      <>
-        <ProtectedRoute route={route}>
-          <Screen />
-        </ProtectedRoute>
-        <AskEcoTrack />
-      </>
+      <ProtectedRoute route={route}>
+        <Screen />
+      </ProtectedRoute>
     );
   }
 
   if (!store || (state.mode === 'restoring' && route !== 'home')) {
     // The home page does not need storage, so a storage failure must not block it.
     if (route === 'home') {
-      return (
-        <>
-          <Home authControls={authControls} />
-          <AskEcoTrack />
-        </>
-      );
+      return <Home authControls={authControls} />;
     }
     return (
-      <>
-        <AppShell>
-          {error ? (
-            <p role="alert">Storage is unavailable: {error}</p>
-          ) : (
-            <p role="status">Loading your data…</p>
-          )}
-        </AppShell>
-        <AskEcoTrack />
-      </>
+      <AppShell>
+        {error ? (
+          <p role="alert">Storage is unavailable: {error}</p>
+        ) : (
+          <p role="status">Loading your data…</p>
+        )}
+      </AppShell>
     );
   }
 
+  const isAccountRoute = route === 'account' || route === 'sync-status';
+  const dashboardTitle = state.mode === 'signedIn' ? 'Your footprint' : 'Footprint calculator';
+  const dashboardIntro =
+    state.mode === 'signedIn'
+      ? 'Log what you use each day. Your total so far, projections and history update as you go.'
+      : 'Pick a period, add your usage and see the carbon footprint it produces.';
+
   return (
-    <AppStateProvider key={`${accountId ?? 'guest'}:${reloadKey}`} store={store}>
+    <AppStateProvider
+      key={`${accountId ?? 'guest'}:${reloadKey}`}
+      store={store}
+      basis={accountId ? 'dailyAverage' : 'period'}
+    >
       {route === 'home' ? (
         <Home headerControls={<ColorSchemeToggle />} authControls={authControls} />
       ) : (
-        <AppShell headerControls={<ColorSchemeToggle />} authControls={authControls}>
-          {route === 'account' || route === 'sync-status' ? (
+        <AppShell
+          headerControls={<ColorSchemeToggle />}
+          authControls={authControls}
+          {...(isDashboard
+            ? { title: dashboardTitle, intro: dashboardIntro }
+            : {
+                title: 'Your account',
+                intro: 'Your profile and sync status.',
+              })}
+        >
+          {isAccountRoute ? (
             <ProtectedRoute route={route}>
               <AccountPage store={store} />
             </ProtectedRoute>
@@ -159,7 +168,6 @@ function AppContent() {
           )}
         </AppShell>
       )}
-      <AskEcoTrack />
       {plan && remoteStore && (
         <MigrationPrompt
           count={plan.entries.length}

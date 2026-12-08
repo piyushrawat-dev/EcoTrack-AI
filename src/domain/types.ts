@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isDateKey } from './dateKey';
 
 export const CATEGORIES = ['electricity', 'transportation', 'products', 'waste'] as const;
 export const REPORTING_PERIODS = ['day', 'week', 'month', 'year'] as const;
@@ -48,6 +49,8 @@ const baseShape = {
   unit: unitSchema,
   createdAt: isoTimestampSchema,
   updatedAt: isoTimestampSchema,
+  /** Local calendar date (`YYYY-MM-DD`) the usage is for. Absent on entries made before usage dates. */
+  usageDate: z.string().refine(isDateKey, 'Invalid date').optional(),
 };
 
 export const ActivityEntrySchema = z.discriminatedUnion('category', [
@@ -61,12 +64,6 @@ export const ActivityEntrySchema = z.discriminatedUnion('category', [
   z.object({ ...baseShape, category: z.literal('waste'), details: WasteDetailsSchema }),
 ]);
 
-export const BackupFileSchema = z.object({
-  schemaVersion: z.number().int().gte(1),
-  exportedAt: isoTimestampSchema,
-  entries: z.array(ActivityEntrySchema),
-});
-
 export type Category = z.infer<typeof CategorySchema>;
 export type ReportingPeriod = z.infer<typeof ReportingPeriodSchema>;
 export type ElectricityDetails = z.infer<typeof ElectricityDetailsSchema>;
@@ -74,6 +71,3 @@ export type TransportationDetails = z.infer<typeof TransportationDetailsSchema>;
 export type ProductsDetails = z.infer<typeof ProductsDetailsSchema>;
 export type WasteDetails = z.infer<typeof WasteDetailsSchema>;
 export type ActivityEntry = z.infer<typeof ActivityEntrySchema>;
-export type BackupFile = z.infer<typeof BackupFileSchema>;
-
-export const BACKUP_SCHEMA_VERSION = 1;

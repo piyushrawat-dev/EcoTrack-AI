@@ -1,0 +1,48 @@
+/* DataControls ("Your data"). Values come from design-system tokens. */
+
+.dc {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  color: var(--color-text-primary);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-3);
+}
+
+.dc-title {
+  margin: 0;
+  font-size: var(--font-size-title);
+}
+
+.dc-text {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+/* The one destructive action: outlined, never filled, so it does not read as the main action. */
+.dc-button {
+  justify-self: start;
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-4);
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  background: transparent;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-2);
+  cursor: pointer;
+}
+
+.dc-button:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.dc-result {
+  margin: 0;
+}
+
+.dc-result--error {
+  font-weight: 600;
+}

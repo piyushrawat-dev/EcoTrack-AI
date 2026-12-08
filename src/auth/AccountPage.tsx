@@ -10,6 +10,9 @@ export function AccountPage({ store }: { store: DataStore }) {
   return (
     <section className="account-page" aria-labelledby="account-title">
       <h2 id="account-title">Account</h2>
+      {state.user.displayName && (
+        <p>Name: <strong>{state.user.displayName}</strong></p>
+      )}
       <p>Signed in as <strong>{state.user.email}</strong></p>
       {isRemoteStore(store) && <SyncStatusIndicator store={store} />}
       <div className="auth-actions">

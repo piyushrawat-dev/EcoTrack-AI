@@ -1,0 +1,145 @@
+/* Minimal site footer. Values come from design-system tokens. */
+.sf {
+  width: 100%;
+  margin-top: var(--space-6);
+  color: var(--color-text-secondary);
+  background: transparent;
+  border-top: 1px solid var(--color-hairline);
+  font-size: var(--font-size-caption);
+  padding: var(--space-5) 0 var(--space-6);
+}
+/* Same width as the app shell container; the fallbacks cover the home page, which has no .shell. */
+.sf-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1, 0.25rem);
+  width: min(100% - 2 * var(--page-gutter, 1rem), var(--page-max, 80rem));
+  margin-inline: auto;
+}
+.sf-name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  min-height: 2.75rem;
+  font-family: var(--font-display);
+  font-size: var(--font-size-body);
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+.sf-mark {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 3px;
+  background: var(--color-signal, var(--color-accent));
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--color-text-primary) 70%, transparent);
+}
+.sf-links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-4);
+}
+.sf a,
+.sf summary,
+.sf-plain {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  overflow-wrap: anywhere;
+}
+.sf a,
+.sf summary {
+  justify-content: center;
+  min-width: 2.75rem;
+  padding-inline: var(--space-2);
+}
+.sf-list a,
+.sf-plain {
+  justify-content: flex-start;
+}
+.sf a,
+.sf summary {
+  color: var(--color-text-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.sf summary {
+  cursor: pointer;
+}
+.sf a:hover,
+.sf summary:hover {
+  text-decoration-thickness: 2px;
+}
+.sf a:focus-visible,
+.sf summary:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+  border-radius: var(--radius-1, 4px);
+}
+.sf-panel {
+  padding-bottom: var(--space-2);
+}
+.sf-text {
+  margin: 0;
+}
+.sf-text strong {
+  color: var(--color-text-primary);
+}
+.sf-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sf-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.sf-copy {
+  margin: 0;
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+}
+@media (min-width: 640px) {
+  .sf-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--space-5);
+  }
+  .sf-sources {
+    position: relative;
+  }
+  /* Sources: a popover card above the summary. */
+  .sf-panel {
+    position: absolute;
+    bottom: calc(100% + var(--space-2, 0.5rem));
+    left: 0;
+    z-index: var(--z-popover, 40);
+    min-width: 16rem;
+    max-width: 22rem;
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-surface);
+    border: 1px solid var(--color-hairline, var(--color-border));
+    border-radius: var(--radius-4, 20px);
+    box-shadow: var(--elevation-3);
+  }
+  .sf-sources[open] .sf-panel {
+    animation: sf-panel-in 160ms var(--easing-enter);
+  }
+  .sf-copy {
+    margin-left: auto;
+  }
+}
+@keyframes sf-panel-in {
+  from {
+    opacity: 0;
+  }
+}

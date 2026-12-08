@@ -18,9 +18,9 @@ import './charts.css';
 const SIZE = 200;
 const CENTER = SIZE / 2;
 const RADIUS = 70;
-const STROKE = 28;
+const STROKE = 24;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
-const GAP = 2;
+const GAP = 3;
 
 interface SegmentProps {
   startAngle: number;
@@ -134,9 +134,9 @@ export function CategoryBreakdownChart() {
   return (
     <section className="chart" aria-labelledby="cbc-title">
       <div className="chart-header">
-        <h2 id="cbc-title" className="chart-title">
-          Category breakdown
-        </h2>
+        <h3 id="cbc-title" className="chart-title">
+          By category
+        </h3>
         {categoryFilter && (
           <button type="button" className="chart-clear" onClick={() => setCategoryFilter(null)}>
             Clear filter
@@ -189,16 +189,15 @@ export function CategoryBreakdownChart() {
           </text>
         </svg>
 
-        <div className="chart-tooltip" aria-hidden="true" data-visible={shown !== null}>
-          {shown ? (
-            <>
+        {/* Floats over the top of the plot while a segment or legend row is hovered or focused. */}
+        <div className="chart-tooltip" aria-hidden="true">
+          {shown && (
+            <div className="chart-tooltip-body" key={shown.category}>
               <strong>{shown.label}</strong>
               <span>
                 {formatKg(shown.kgCo2e)} kg CO2e · {formatPercent(shown.percent)}
               </span>
-            </>
-          ) : (
-            <span>Hover or focus a segment for details</span>
+            </div>
           )}
         </div>
       </div>
@@ -224,10 +223,14 @@ export function CategoryBreakdownChart() {
                 <span className="cbc-swatch">
                   <CategoryIcon category={p.category} size={20} />
                 </span>
-                <span className="cbc-legend-label">{p.label}</span>
-                <span className="cbc-legend-value">{formatKg(p.kgCo2e)} kg</span>
-                <span className="cbc-legend-percent">{formatPercent(p.percent)}</span>
-                {selected && <span className="cbc-selected">Selected</span>}
+                <span className="cbc-legend-name">
+                  <span className="cbc-legend-label">{p.label}</span>
+                  {selected && <span className="cbc-selected">Selected</span>}
+                </span>
+                <span className="cbc-legend-figures">
+                  <span className="cbc-legend-value">{formatKg(p.kgCo2e)} kg</span>
+                  <span className="cbc-legend-percent">{formatPercent(p.percent)}</span>
+                </span>
               </button>
             </motion.li>
           );

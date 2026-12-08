@@ -46,7 +46,7 @@ describe('design tokens', () => {
 
   it('generates variables for dark base, OS light preference, and explicit overrides', () => {
     const css = buildTokenCss();
-    expect(css).toMatch(/:root \{[\s\S]*--color-bg: #0E1210;/);
+    expect(css).toMatch(/:root \{[\s\S]*--color-bg: #0B0D0B;/);
     expect(css).toContain('@media (prefers-color-scheme: light)');
     expect(css).toContain("[data-theme='light']");
     for (const cat of CATEGORIES) expect(css).toContain(`--color-category-${cat}:`);

@@ -112,7 +112,9 @@ export function validateQna(input: unknown): ValidQna | null {
 const SITE_FACTS = `About EcoTrack AI (the site you are part of):
 - A personal carbon footprint tracker. Users log activities in four categories: electricity (grid, solar, natural gas), transportation (petrol/diesel/electric car, motorcycle, bus, train, metro, bicycle, walking, flight), products (beef, poultry, vegetables, dairy, clothing, electronics) and waste (landfill, recycled, composted).
 - Each entry is matched to an emission factor, converted to the chosen reporting period (day, week, month or year; 7 days a week, 30 a month, 365 a year), and shown in kg CO2e.
-- The dashboard has sections: Footprint (total), Breakdown (by category and top activities, with charts), Reduce (recommendations ranked by saving, which can be adopted to see a projected footprint, or dismissed), Add activity, and Your data (CSV export, JSON backup and restore, delete all data).
+- The dashboard has two modes. As a guest it is a calculator: pick day, week, month or year, add usage, and see the total, a category breakdown, the top sources and ways to cut it. Signed in it is a daily log: add today's usage, see today's footprint, the total so far with projections per day, week, month and year if the usage continues, history by day, and ways to cut it. Both modes include this Ask EcoTrack chat.
+- "Ways to cut it" suggestions are written by AI from the user's usage, with standard suggestions as a fallback. They can be adopted to see a projected footprint, or dismissed.
+- "Your data" has one action, "Remove my usage data", which removes all entered usage after a confirmation. There is no export or backup.
 - Data is stored in the browser by default. Users can optionally create an account (email and password) to sync entries.
 - Light, dark or system color themes; keyboard navigation and reduced-motion support.`;
 
@@ -158,7 +160,7 @@ function buildInstructions(context: FootprintContext | null): string {
   } else {
     parts.push(
       'The user has not logged any activities yet. Only when they ask about their own footprint or usage, say so and ' +
-        'suggest adding activities in the "Add activity" section of the dashboard. Otherwise do not mention it.',
+        'suggest adding activities in the "Add an activity" form (signed-in users use "Add to today"). Otherwise do not mention it.',
     );
   }
   return parts.join('\n');

@@ -1,8 +1,16 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { DataStoreError, type DataStore } from '../data/dataStore';
-import { CATEGORIES, type ActivityEntry, type Category, type EntryFormValidationError } from '../domain';
+import {
+  CATEGORIES,
+  type ActivityEntry,
+  type Category,
+  type EntryFormValidationError,
+  type ReportingPeriod,
+} from '../domain';
+import { useOptionalAppState } from '../state';
 import { CATEGORY_META } from './categoryMeta';
 import { CategoryIcon } from './CategoryIcon';
+import { CheckIcon, PlusIcon } from './icons';
 import { SelectField, TextField } from './EntryFormFields';
 import {
   MODE_OPTIONS,
@@ -20,13 +28,29 @@ import {
 import './entryForm.css';
 
 export interface EntryFormProps {
-  /** Persistence layer; the form saves and deletes through it (Req 1.9, 1.10). */
+  /**
+   * Persistence layer (Req 1.9, 1.10). Inside an AppStateProvider the form saves and deletes through
+   * the app state instead (same store), so the dashboard updates at once.
+   */
   store: DataStore;
   /** When set, the form edits this entry instead of creating a new one (Req 1.9). */
   entry?: ActivityEntry;
   onSaved?: (entry: ActivityEntry) => void;
   onDeleted?: (id: string) => void;
   onCancel?: () => void;
+  /** Form title. Default: "Edit activity" when editing, else "Add an activity". */
+  heading?: string;
+  /** Level of the title element. Default 2. */
+  headingLevel?: 2 | 3;
+  /**
+   * Records new entries with this reporting period and hides the period select (the signed-in daily
+   * log uses 'day'). An edit keeps the entry's own period.
+   */
+  fixedPeriod?: ReportingPeriod;
+  /** Usage date (`YYYY-MM-DD`) for new entries. An edit keeps the entry's own usage date. */
+  usageDate?: string;
+  /** Period preselected for new entries when there is no fixed period. */
+  defaultPeriod?: ReportingPeriod;
 }
 
 const QUANTITY_HINT = 'Accepted range: a number greater than 0.';
@@ -37,11 +61,23 @@ function newId(): string {
     : `entry-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
-export function EntryForm({ store, entry, onSaved, onDeleted, onCancel }: EntryFormProps) {
+export function EntryForm({
+  store,
+  entry,
+  onSaved,
+  onDeleted,
+  onCancel,
+  heading,
+  headingLevel = 2,
+  fixedPeriod,
+  usageDate,
+  defaultPeriod,
+}: EntryFormProps) {
+  const app = useOptionalAppState();
   const baseId = useId();
   const formRef = useRef<HTMLFormElement>(null);
   const [state, setState] = useState<EntryFormState>(() =>
-    entry ? stateFromEntry(entry) : emptyFormState(),
+    entry ? stateFromEntry(entry) : { ...emptyFormState(), reportingPeriod: fixedPeriod ?? defaultPeriod ?? '' },
   );
   const [errors, setErrors] = useState<EntryFormValidationError[]>([]);
   const [submitCount, setSubmitCount] = useState(0);
@@ -83,10 +119,11 @@ export function EntryForm({ store, entry, onSaved, onDeleted, onCancel }: EntryF
     event.preventDefault();
     setSaveError(null);
     const now = new Date().toISOString();
-    const result = validateForm(state, {
+    const result = validateForm(fixedPeriod && !entry ? { ...state, reportingPeriod: fixedPeriod } : state, {
       id: entry?.id ?? newId(),
       createdAt: entry?.createdAt ?? now,
       updatedAt: now,
+      usageDate: entry ? entry.usageDate : usageDate,
     });
     if (!result.ok) {
       setErrors(result.errors);
@@ -96,9 +133,11 @@ export function EntryForm({ store, entry, onSaved, onDeleted, onCancel }: EntryF
     setErrors([]);
     setBusy(true);
     try {
-      await store.saveEntry(result.entry);
+      if (app) await app.saveEntry(result.entry);
+      else await store.saveEntry(result.entry);
       setStatus(`${editing ? 'Updated' : 'Saved'} ${CATEGORY_META[result.entry.category].label} entry.`);
-      if (!editing) setState(emptyFormState(state.category));
+      // Keep the chosen period, so the next entry for the same span needs one step less.
+      if (!editing) setState({ ...emptyFormState(state.category), reportingPeriod: state.reportingPeriod });
       onSaved?.(result.entry);
     } catch (error) {
       setSaveError(describeFailure(error, 'save'));
@@ -112,7 +151,8 @@ export function EntryForm({ store, entry, onSaved, onDeleted, onCancel }: EntryF
     setSaveError(null);
     setBusy(true);
     try {
-      await store.deleteEntry(entry.id);
+      if (app) await app.deleteEntry(entry.id);
+      else await store.deleteEntry(entry.id);
       setStatus('Entry deleted.');
       onDeleted?.(entry.id);
     } catch (error) {
@@ -123,7 +163,8 @@ export function EntryForm({ store, entry, onSaved, onDeleted, onCancel }: EntryF
   }
 
   const meta = CATEGORY_META[state.category];
-  const periodField = (
+  const Title = headingLevel === 3 ? 'h3' : 'h2';
+  const periodField = fixedPeriod ? null : (
     <SelectField
       id={fieldId('reportingPeriod')}
       label="Reporting period"
@@ -145,9 +186,9 @@ export function EntryForm({ store, entry, onSaved, onDeleted, onCancel }: EntryF
       aria-labelledby={`${baseId}-title`}
       style={{ ['--ef-category' as string]: meta.colorVar }}
     >
-      <h2 className="ef-title" id={`${baseId}-title`}>
-        {editing ? 'Edit activity' : 'Add an activity'}
-      </h2>
+      <Title className="ef-title" id={`${baseId}-title`}>
+        {heading ?? (editing ? 'Edit activity' : 'Add an activity')}
+      </Title>
 
       <fieldset className="ef-categories">
         <legend className="ef-label">Category</legend>
@@ -168,6 +209,7 @@ export function EntryForm({ store, entry, onSaved, onDeleted, onCancel }: EntryF
               <span className="ef-category-face">
                 <CategoryIcon category={c} />
                 <span>{CATEGORY_META[c].label}</span>
+                <CheckIcon className="ef-check" size={16} weight="regular" aria-hidden="true" focusable="false" />
               </span>
             </label>
           ))}
@@ -326,6 +368,7 @@ export function EntryForm({ store, entry, onSaved, onDeleted, onCancel }: EntryF
 
       <div className="ef-actions">
         <button type="submit" className="ef-button ef-button--primary" disabled={busy}>
+          {!editing && <PlusIcon size={18} weight="regular" aria-hidden="true" focusable="false" />}
           {editing ? 'Save changes' : 'Add entry'}
         </button>
         {onCancel && (

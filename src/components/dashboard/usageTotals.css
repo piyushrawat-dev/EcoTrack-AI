@@ -1,0 +1,203 @@
+/* UsageTotals: total so far, projections, biggest sources and earlier days. Values come from tokens. */
+
+.ut {
+  container: ut / inline-size;
+  gap: var(--space-5);
+}
+
+.ut-summary {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.ut-total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+}
+
+.ut-number {
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 1.75rem + 2vw, 3rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.ut-unit {
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+.ut-block {
+  display: grid;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-hairline);
+}
+
+/* Projections: 2 x 2, one row of 4 once the card is 36rem wide. */
+.ut-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+}
+
+@container ut (min-width: 36rem) {
+  .ut-tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.ut-tile {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-3);
+  background: var(--color-surface-raised);
+  border-radius: var(--radius-3);
+}
+
+.ut-tile-label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+.ut-tile-value {
+  display: grid;
+  margin: 0;
+}
+
+.ut-tile-number {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ut-tile-unit {
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+}
+
+/* Earlier days ----------------------------------------------------------- */
+
+.ud-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ud-day {
+  display: grid;
+  gap: var(--space-2);
+  max-width: none;
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--color-hairline);
+}
+
+.ud-day:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.ud-head,
+.ud-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+}
+
+.ud-date {
+  font-weight: 600;
+}
+
+.ud-total {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ud-toggle,
+.ud-more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 var(--space-4);
+  font: inherit;
+  font-size: var(--font-size-caption);
+  font-weight: 600;
+  color: var(--color-text-primary);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-5);
+  cursor: pointer;
+  transition:
+    border-color var(--duration-fast) var(--easing-standard),
+    transform 120ms var(--easing-enter);
+}
+
+.ud-more {
+  justify-self: start;
+}
+
+.ud-toggle:active,
+.ud-more:active {
+  transform: scale(0.97);
+}
+
+.ud-caret {
+  flex: none;
+  transition: transform var(--duration-base) var(--easing-standard);
+}
+
+.ud-toggle[aria-expanded='true'] .ud-caret {
+  transform: rotate(180deg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ud-toggle:hover,
+  .ud-more:hover {
+    border-color: var(--color-border);
+  }
+}
+
+.ud-panel {
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-bg);
+  border-radius: var(--radius-3);
+}
+
+.ud-panel[hidden] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ud-toggle,
+  .ud-more {
+    transition: border-color var(--duration-fast) var(--easing-standard);
+  }
+
+  .ud-toggle:active,
+  .ud-more:active {
+    transform: none;
+  }
+
+  .ud-caret {
+    transition: none;
+  }
+}

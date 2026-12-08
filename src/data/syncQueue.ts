@@ -1,15 +1,21 @@
 import type { ActivityEntry } from '../domain/types';
 import type { UserSettings } from './dataStore';
+import type { FootprintSnapshot } from './footprintSnapshot';
 
 export type SyncOp =
   | { opId: string; kind: 'saveEntry'; entry: ActivityEntry; updatedAt: string; createdAt: number }
   | { opId: string; kind: 'deleteEntry'; id: string; updatedAt: string; createdAt: number }
-  | { opId: string; kind: 'saveSettings'; settings: UserSettings; updatedAt: string; createdAt: number };
+  | { opId: string; kind: 'saveSettings'; settings: UserSettings; updatedAt: string; createdAt: number }
+  | { opId: string; kind: 'saveSnapshot'; snapshot: FootprintSnapshot; updatedAt: string; createdAt: number }
+  /** "Remove my usage data": every entry and every footprint snapshot of the account. */
+  | { opId: string; kind: 'clearEntries'; updatedAt: string; createdAt: number };
 
 export type SyncOpInput =
   | { kind: 'saveEntry'; entry: ActivityEntry; updatedAt: string }
   | { kind: 'deleteEntry'; id: string; updatedAt: string }
-  | { kind: 'saveSettings'; settings: UserSettings; updatedAt: string };
+  | { kind: 'saveSettings'; settings: UserSettings; updatedAt: string }
+  | { kind: 'saveSnapshot'; snapshot: FootprintSnapshot; updatedAt: string }
+  | { kind: 'clearEntries'; updatedAt: string };
 
 export type ApplyResult = 'applied' | 'conflict';
 
@@ -68,7 +74,12 @@ export function createSyncQueue(
     enqueue(input) {
       counter += 1;
       const op = { ...input, opId: `${Date.now()}-${counter}-${Math.random().toString(36).slice(2, 8)}`, createdAt: Date.now() * 1000 + counter } as SyncOp;
-      write(sorted([...read(), op]));
+      // A snapshot supersedes any queued snapshot for the same period and day, so offline edits queue one write, not many.
+      const kept = read().filter(
+        (o) =>
+          !(op.kind === 'saveSnapshot' && o.kind === 'saveSnapshot' && o.snapshot.reportingPeriod === op.snapshot.reportingPeriod && o.snapshot.snapshotDate === op.snapshot.snapshotDate),
+      );
+      write(sorted([...kept, op]));
       return op;
     },
     list: () => sorted(read()),

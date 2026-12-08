@@ -1,69 +1,77 @@
-import { useEffect, useState } from 'react';
-import { explainRecommendation } from '../../domain';
 import { motion } from 'framer-motion';
+import { useId, useState } from 'react';
+import type { AiFailureReason } from '../../domain';
 import { useMotionPreset, useReveal } from '../../design-system/motion';
 import { useAppState } from '../../state';
 import { CategoryIcon } from '../CategoryIcon';
 import { CATEGORY_META } from '../categoryMeta';
+import { CheckIcon, SparkleIcon } from '../icons';
 import './recommendationList.css';
 
-const fmt = (n: number) => (Math.round(n * 10) / 10).toFixed(1);
+const VISIBLE = 3;
+const fmt = (n: number) =>
+  (Math.round(n * 10) / 10).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+/** Variant passed by the dashboard: 'period' (guest) or 'daily' (signed in). */
+export type RecommendationListVariant = 'period' | 'daily';
+
+/** Why standard suggestions are shown (plan 4.6). */
+const FALLBACK_NOTICE: Record<AiFailureReason, string> = {
+  not_configured: "AI suggestions aren't set up on this server, so these are standard suggestions.",
+  unavailable: 'AI suggestions are unavailable right now, so these are standard suggestions.',
+  invalid_output: 'AI suggestions are unavailable right now, so these are standard suggestions.',
+  timeout: 'AI suggestions are unavailable right now, so these are standard suggestions.',
+  rate_limited: 'AI suggestions are paused for a minute, so these are standard suggestions.',
+  offline: "You're offline, so these are standard suggestions.",
+  disabled: 'AI suggestions are turned off, so these are standard suggestions.',
+};
+
+export interface RecommendationListProps {
+  /**
+   * 'period' (guest calculator) or 'daily' (signed-in log). Both render the same list from app
+   * state; the prop is accepted so callers can pass context without changing the component API.
+   */
+  variant?: RecommendationListVariant;
+}
 
 /**
  * Recommendation cards with adopt/dismiss actions and the projected footprint and reduction
- * after adoption (Req 5.3, 5.9, 5.10, 6.1, 6.3). AI explanations are optional and never block
- * rendering: rule-based text shows immediately and is swapped when AI text arrives.
+ * after adoption (Req 5.3, 5.9, 5.10, 6.1, 6.3). The list comes from app state: AI suggestions
+ * when they are available, else the rule-based ones with a notice saying why.
  */
-export function RecommendationList() {
+export function RecommendationList({ variant = 'period' }: RecommendationListProps = {}) {
   const {
     filteredRecommendations,
     adoptedIds,
     projection,
     footprint,
-    settings,
+    recommendationSource,
+    recommendationsLoading,
+    aiFallbackReason,
     toggleAdopted,
     dismissRecommendation,
+    categoryFilter,
   } = useAppState();
+  const listId = useId();
+  const headingId = useId();
+  const [expanded, setExpanded] = useState(false);
   const stagger = useReveal('stagger');
   const itemVariants = useMotionPreset('fadeUp');
-  const [aiText, setAiText] = useState<Record<string, string>>({});
-  const aiEnabled = settings.aiExplanationsEnabled;
-  const totals = footprint.categorySubtotals;
-
-  useEffect(() => {
-    if (!aiEnabled) return;
-    let cancelled = false;
-    for (const rec of filteredRecommendations) {
-      if (aiText[rec.id] !== undefined) continue;
-      void explainRecommendation(
-        {
-          title: rec.title,
-          category: rec.category,
-          estimatedSavingKgCo2e: rec.estimatedSavingKgCo2e,
-          explanation: rec.explanation,
-        },
-        totals,
-      ).then((res) => {
-        if (cancelled || res.source !== 'ai') return;
-        setAiText((prev) => (prev[rec.id] === undefined ? { ...prev, [rec.id]: res.explanation } : prev));
-      });
-    }
-    return () => {
-      cancelled = true;
-    };
-    // aiText intentionally omitted: it only gates duplicate requests.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [aiEnabled, filteredRecommendations, totals]);
 
   const adopted = new Set(adoptedIds);
   const hasAdopted = adoptedIds.length > 0;
+  const visible = expanded ? filteredRecommendations : filteredRecommendations.slice(0, VISIBLE);
+  const hiddenCount = filteredRecommendations.length - VISIBLE;
 
   return (
-    <section className="rl" aria-labelledby="rl-heading">
-      <h2 id="rl-heading" className="rl-title">
-        Recommendations
+    <section className="rl dash-card" aria-labelledby={headingId}>
+      <h2 id={headingId} className="rl-title">
+        Ways to cut it
       </h2>
 
+      {variant === 'period' && categoryFilter && (
+        <p className="rl-filter">Showing {CATEGORY_META[categoryFilter].label} only.</p>
+      )}
       <p className="rl-projection" role="status" aria-live="polite">
         {hasAdopted ? (
           <>
@@ -76,18 +84,41 @@ export function RecommendationList() {
         )}
       </p>
 
-      {filteredRecommendations.length === 0 ? (
-        <p className="rl-empty">No recommendations to show.</p>
+      {recommendationsLoading ? (
+        <div className="rl-loading" role="status">
+          <p className="rl-source">Getting suggestions from the AI...</p>
+          <ul className="rl-list" aria-hidden="true">
+            {[0, 1, 2].map((i) => (
+              <li key={i} className="rl-card rl-skeleton">
+                <span className="rl-skeleton-line rl-skeleton-line--short" />
+                <span className="rl-skeleton-line" />
+                <span className="rl-skeleton-line" />
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : filteredRecommendations.length === 0 ? (
+        <p className="rl-empty">No ways to cut yet. Add usage that produces CO2e to get suggestions.</p>
       ) : (
-        <motion.ul className="rl-list" {...stagger}>
-          {filteredRecommendations.map((rec) => {
+        <>
+          <p className="rl-source">
+            {recommendationSource === 'ai' && <SparkleIcon size={16} weight="fill" aria-hidden="true" focusable="false" />}
+            {recommendationSource === 'ai' ? 'Suggested by AI from your usage' : 'Standard suggestions from your usage'}
+          </p>
+          {recommendationSource === 'rules' && aiFallbackReason && (
+            <p className="rl-notice">{FALLBACK_NOTICE[aiFallbackReason]}</p>
+          )}
+        </>
+      )}
+      {!recommendationsLoading && filteredRecommendations.length > 0 && (
+        <motion.ul className="rl-list" id={listId} {...stagger}>
+          {visible.map((rec, index) => {
             const meta = CATEGORY_META[rec.category];
             const isAdopted = adopted.has(rec.id);
-            const text = aiEnabled && aiText[rec.id] ? aiText[rec.id] : rec.explanation;
             return (
               <motion.li
                 key={rec.id}
-                className={`rl-card${isAdopted ? ' rl-card--adopted' : ''}`}
+                className={`rl-card${index === 0 ? ' rl-card--lead' : ''}${isAdopted ? ' rl-card--adopted' : ''}`}
                 style={{ ['--rl-cat' as string]: meta.colorVar }}
                 variants={itemVariants}
               >
@@ -97,11 +128,14 @@ export function RecommendationList() {
                   {isAdopted && <span className="rl-badge">Adopted</span>}
                 </div>
                 <h3 className="rl-card-title">{rec.title}</h3>
-                <p className="rl-text">{text}</p>
+                <p className="rl-text">{rec.explanation}</p>
                 <p className="rl-saving">
-                  Saves about <strong>{fmt(rec.estimatedSavingKgCo2e)} kg CO2e</strong> per{' '}
-                  {footprint.reportingPeriod}
+                  Saves about <strong>{fmt(rec.estimatedSavingKgCo2e)} kg CO2e</strong>{' '}
+                  {variant === 'daily' ? 'a day' : `per ${footprint.reportingPeriod}`}
                 </p>
+                {variant === 'daily' && (
+                  <p className="rl-year">About {Math.round(rec.estimatedSavingKgCo2e * 365).toLocaleString('en-US')} kg a year</p>
+                )}
                 <div className="rl-actions">
                   <button
                     type="button"
@@ -109,7 +143,8 @@ export function RecommendationList() {
                     aria-pressed={isAdopted}
                     onClick={() => toggleAdopted(rec.id)}
                   >
-                    {isAdopted ? 'Adopted (undo)' : 'Adopt'}
+                    {isAdopted && <CheckIcon size={18} weight="bold" aria-hidden="true" focusable="false" />}
+                    {isAdopted ? 'Adopted' : 'Adopt'}
                     <span className="rl-sr"> {rec.title}</span>
                   </button>
                   <button type="button" className="rl-button" onClick={() => dismissRecommendation(rec.id)}>
@@ -120,6 +155,11 @@ export function RecommendationList() {
             );
           })}
         </motion.ul>
+      )}
+      {!recommendationsLoading && hiddenCount > 0 && (
+        <button type="button" className="rl-more" aria-expanded={expanded} aria-controls={listId} onClick={() => setExpanded((v) => !v)}>
+          {expanded ? 'Show fewer' : `Show ${hiddenCount} more`}
+        </button>
       )}
     </section>
   );

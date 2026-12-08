@@ -162,13 +162,18 @@ function orUndefined(text: string): string | undefined {
   return text === '' ? undefined : text;
 }
 
-/** Builds the unvalidated candidate that `validateActivityEntry` checks. */
+/**
+ * Builds the unvalidated candidate that `validateActivityEntry` checks. `meta.usageDate` (`YYYY-MM-DD`)
+ * is copied when given and left out of the entry when undefined.
+ */
 export function buildCandidate(
   state: EntryFormState,
-  meta: { id: string; createdAt: string; updatedAt: string },
+  meta: { id: string; createdAt: string; updatedAt: string; usageDate?: string },
 ): Record<string, unknown> {
+  const { usageDate, ...ids } = meta;
   const common = {
-    ...meta,
+    ...ids,
+    ...(usageDate !== undefined ? { usageDate } : {}),
     category: state.category,
     reportingPeriod: orUndefined(state.reportingPeriod),
     unit: orUndefined(fixedUnit(state.category) ?? state.unit),
@@ -232,7 +237,7 @@ export type FormValidation =
  */
 export function validateForm(
   state: EntryFormState,
-  meta: { id: string; createdAt: string; updatedAt: string },
+  meta: { id: string; createdAt: string; updatedAt: string; usageDate?: string },
 ): FormValidation {
   const result = validateActivityEntry(buildCandidate(state, meta));
   if (result.ok) return result;

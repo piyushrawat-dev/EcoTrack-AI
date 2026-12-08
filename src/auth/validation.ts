@@ -5,6 +5,20 @@ export function validateEmailFormat(email: string): boolean {
   return trimmed.length <= 254 && EMAIL_RE.test(trimmed);
 }
 
+export const MAX_DISPLAY_NAME_LENGTH = 80;
+
+/** Trims and collapses inner whitespace runs, so "  Ann   Lee " is stored as "Ann Lee". */
+export function normalizeDisplayName(name: string): string {
+  return name.trim().replace(/\s+/g, ' ');
+}
+
+/** A name is valid when it is non-empty after trimming, at most 80 characters, and has no control characters. */
+export function validateDisplayName(name: string): boolean {
+  const n = normalizeDisplayName(name);
+  // eslint-disable-next-line no-control-regex
+  return n.length > 0 && n.length <= MAX_DISPLAY_NAME_LENGTH && !/[\u0000-\u001f\u007f]/.test(n);
+}
+
 export const MIN_PASSWORD_LENGTH = 8;
 
 export function validatePasswordLength(password: string): boolean {

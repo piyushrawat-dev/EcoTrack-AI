@@ -9,13 +9,26 @@ import {
   type ReactNode,
 } from 'react';
 import { DEFAULT_SETTINGS, type DataStore, type UserSettings } from '../data/dataStore';
-import type { ActivityEntry, Category, ReportingPeriod } from '../domain';
+import { normalizePeriod, type ActivityEntry, type AiFailureReason, type Category, type ReportingPeriod } from '../domain';
 import { applyColorScheme } from '../design-system/tokens';
-import { deriveAppView, type AppView } from './deriveAppView';
+import {
+  deriveAppView,
+  mergeRecommendations,
+  type AppView,
+  type FootprintBasis,
+  type RecommendationSource,
+} from './deriveAppView';
+import { useAiRecommendations } from './useAiRecommendations';
 
 export type ColorSchemeSetting = UserSettings['colorScheme'];
 
 export interface AppState extends AppView {
+  /** 'ai' when the shown recommendations come from the AI, else 'rules' (the rule-based engine). */
+  recommendationSource: RecommendationSource;
+  /** True while AI recommendations are being fetched; the rule-based list stays in `recommendations`. */
+  recommendationsLoading: boolean;
+  /** Why the rule-based list is shown instead of AI suggestions, or null. */
+  aiFallbackReason: AiFailureReason | null;
   entries: ActivityEntry[];
   settings: UserSettings;
   period: ReportingPeriod;
@@ -37,6 +50,8 @@ export interface AppState extends AppView {
   /** Persist an entry and recalculate immediately. */
   saveEntry: (entry: ActivityEntry) => Promise<void>;
   deleteEntry: (id: string) => Promise<void>;
+  /** "Remove my usage data": removes every entry (Req 7.2). Settings, including dismissed ids, stay. */
+  clearEntries: () => Promise<void>;
 }
 
 const AppStateContext = createContext<AppState | null>(null);
@@ -48,9 +63,11 @@ function messageOf(error: unknown): string {
 export interface AppStateProviderProps {
   store: DataStore;
   children: ReactNode;
+  /** What the footprint describes: 'period' (guest, default) or 'dailyAverage' (signed-in usage log). */
+  basis?: FootprintBasis;
 }
 
-export function AppStateProvider({ store, children }: AppStateProviderProps) {
+export function AppStateProvider({ store, children, basis = 'period' }: AppStateProviderProps) {
   const [entries, setEntries] = useState<ActivityEntry[]>([]);
   const [settings, setSettings] = useState<UserSettings>(DEFAULT_SETTINGS);
   const [skippedCount, setSkippedCount] = useState(0);
@@ -103,8 +120,29 @@ export function AppStateProvider({ store, children }: AppStateProviderProps) {
         categoryFilter,
         adoptedIds,
         dismissedIds: settings.dismissedRecommendationIds,
+        basis,
       }),
-    [entries, settings.reportingPeriod, settings.dismissedRecommendationIds, categoryFilter, adoptedIds],
+    [entries, settings.reportingPeriod, settings.dismissedRecommendationIds, categoryFilter, adoptedIds, basis],
+  );
+
+  const ai = useAiRecommendations(
+    entries,
+    basis,
+    settings.aiExplanationsEnabled,
+    settings.dismissedRecommendationIds,
+  );
+  // AI savings are per day: the guest calculator scales them to its period; the daily log keeps a day.
+  const scale = basis === 'dailyAverage' ? 1 : normalizePeriod(1, 'day', settings.reportingPeriod);
+  const merged = useMemo(
+    () =>
+      mergeRecommendations(view, ai, {
+        entries,
+        scale,
+        dismissedIds: settings.dismissedRecommendationIds,
+        adoptedIds,
+        categoryFilter,
+      }),
+    [view, ai, entries, scale, settings.dismissedRecommendationIds, adoptedIds, categoryFilter],
   );
 
   const saveEntry = useCallback(
@@ -125,9 +163,15 @@ export function AppStateProvider({ store, children }: AppStateProviderProps) {
     [store],
   );
 
+  const clearEntries = useCallback(async () => {
+    await store.clearEntries();
+    setEntries([]);
+    setAdoptedIds([]);
+  }, [store]);
+
   const value = useMemo<AppState>(
     () => ({
-      ...view,
+      ...merged,
       entries,
       settings,
       period: settings.reportingPeriod,
@@ -149,8 +193,9 @@ export function AppStateProvider({ store, children }: AppStateProviderProps) {
       },
       saveEntry,
       deleteEntry,
+      clearEntries,
     }),
-    [view, entries, settings, categoryFilter, skippedCount, loading, error, load, updateSettings, saveEntry, deleteEntry],
+    [merged, entries, settings, categoryFilter, skippedCount, loading, error, load, updateSettings, saveEntry, deleteEntry, clearEntries],
   );
 
   return <AppStateContext.Provider value={value}>{children}</AppStateContext.Provider>;

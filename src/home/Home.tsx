@@ -5,6 +5,7 @@ import { CATEGORY_META } from '../components/categoryMeta';
 import { useMotionPreset, useReducedMotion, useReveal } from '../design-system/motion';
 import { CATEGORIES, EMISSION_FACTOR_TABLE, GLOBAL_AVERAGE_REFERENCE, type Category } from '../domain';
 import { HeroLedger, LiveCalculation } from './LiveCalculation';
+import { SiteFooter } from '../components/shell/SiteFooter';
 import { factorFor } from './sampleEntries';
 import { APP_HREF, HOME_HREF } from './useRoute';
 import './home.css';
@@ -218,15 +219,15 @@ export function Home({ headerControls, authControls }: HomeProps) {
             <Reveal className="feature feature--lead">
               <h3>Recommendations ranked by saving</h3>
               <p>
-                Suggestions are generated from your own entries and sorted by estimated kg CO2e saved per period. Adopt one to
-                see your projected footprint and percentage reduction, or dismiss it. Optional AI-written explanations sit on
-                top of the rule-based text, which always shows first and is used if the AI service is unavailable.
+                Suggestions are written by AI from your usage and sorted by estimated kg CO2e saved. Adopt one to see your
+                projected footprint and percentage reduction, or dismiss it. If the AI service is unavailable, standard
+                suggestions are shown instead.
               </p>
             </Reveal>
             <Reveal className="feature">
               <h3>Interactive dashboard</h3>
               <p>
-                Total footprint with its yearly equivalent, a category breakdown, a trend chart and your top contributors, for
+                Total footprint with its yearly equivalent, a category breakdown and your top contributors, for
                 a day, week, month or year. Every chart has a text alternative table.
               </p>
             </Reveal>
@@ -238,8 +239,8 @@ export function Home({ headerControls, authControls }: HomeProps) {
               </p>
             </Reveal>
             <Reveal className="feature">
-              <h3>Export and import</h3>
-              <p>Download your results as CSV, back up your entries as JSON, and restore them later.</p>
+              <h3>Daily log and projections</h3>
+              <p>Signed in, log each day's usage and see your total so far and what a day, week, month and year add up to.</p>
             </Reveal>
             <Reveal className="feature">
               <h3>Cited factors</h3>
@@ -262,8 +263,7 @@ export function Home({ headerControls, authControls }: HomeProps) {
             </div>
             <ul className="privacy-list">
               <li>
-                <strong>Stored locally.</strong> Entries and settings are kept in your browser (IndexedDB, with a localStorage
-                fallback), not on an EcoTrack account.
+                <strong>Stored locally.</strong> Guest entries stay in your browser; signed-in entries sync to your account.
               </li>
               <li>
                 <strong>Minimal AI input.</strong> Only aggregated category totals, your top activity types and recommendation
@@ -275,11 +275,7 @@ export function Home({ headerControls, authControls }: HomeProps) {
                 holds no AI credentials.
               </li>
               <li>
-                <strong>Exports stay with you.</strong> CSV and JSON files are created on your device and not sent to a third
-                party.
-              </li>
-              <li>
-                <strong>Delete anytime.</strong> One action, after confirmation, removes all entries and settings.
+                <strong>Remove your usage anytime.</strong> One action, after confirmation, removes the usage you entered.
               </li>
             </ul>
           </Reveal>
@@ -296,9 +292,7 @@ export function Home({ headerControls, authControls }: HomeProps) {
         </section>
       </main>
 
-      <footer className="home-footer">
-        <p>Your data stays on this device unless you export it.</p>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

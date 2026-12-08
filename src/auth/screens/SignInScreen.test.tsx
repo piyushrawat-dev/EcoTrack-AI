@@ -21,7 +21,6 @@ function service(signIn: AuthService['signIn']): AuthService {
     signOut: vi.fn(),
     requestPasswordReset: vi.fn(),
     updatePassword: vi.fn(),
-    resendConfirmationEmail: vi.fn(),
     dispose: vi.fn(),
   } as unknown as AuthService;
 }

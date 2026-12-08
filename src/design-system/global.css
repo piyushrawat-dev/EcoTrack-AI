@@ -10,6 +10,8 @@ html {
   /* Respect user text size (Req 12.9); 100% keeps 1rem = browser default. */
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /* Reserve the scrollbar so pages do not shift when content grows. */
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -43,11 +45,22 @@ h4 {
   margin: 0;
 }
 
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
 h1 {
   font-size: var(--font-size-heading);
+  letter-spacing: var(--letter-spacing-heading);
 }
 h2 {
   font-size: var(--font-size-title);
+  letter-spacing: var(--letter-spacing-title);
+}
+h3 {
+  letter-spacing: var(--letter-spacing-lead);
 }
 
 .numeric,
@@ -58,8 +71,25 @@ table {
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-focus-ring);
+  outline: 2px solid var(--color-focus-ring);
   outline-offset: 2px;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-signal) 55%, transparent);
+}
+
+/* Visually hidden but still read by assistive technology. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 img,

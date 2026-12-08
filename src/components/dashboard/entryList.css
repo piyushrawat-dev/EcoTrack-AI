@@ -1,0 +1,237 @@
+/* EntryList: entry rows with edit and delete, the inline editor and the undo message. Values come from tokens. */
+
+.el {
+  container: el / inline-size;
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.el-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.el-item {
+  --el-cat: var(--color-text-secondary);
+  min-width: 0;
+  max-width: none;
+  border-top: 1px solid var(--color-hairline);
+}
+
+.el-item:first-child {
+  border-top: 0;
+}
+
+/* Narrow: icon, text and actions in a row, kg under the detail. From 30rem: kg gets its own column. */
+.el-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'icon text actions'
+    'icon kg actions';
+  align-items: center;
+  column-gap: var(--space-3);
+  padding: var(--space-2) 0;
+}
+
+@container el (min-width: 30rem) {
+  .el-row {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-areas: 'icon text kg actions';
+  }
+}
+
+.el-icon {
+  grid-area: icon;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  color: var(--el-cat);
+  background: color-mix(in srgb, var(--el-cat) 12%, transparent);
+  border-radius: var(--radius-3);
+}
+
+.el-text {
+  grid-area: text;
+  display: grid;
+  min-width: 0;
+}
+
+.el-title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.el-detail {
+  font-size: var(--font-size-caption);
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.el-kg {
+  grid-area: kg;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@container el (min-width: 30rem) {
+  .el-kg {
+    text-align: right;
+  }
+}
+
+.el-actions {
+  grid-area: actions;
+  display: flex;
+  gap: 2px;
+}
+
+.el-icon-btn,
+.el-more,
+.el-undo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  font: inherit;
+  color: var(--color-text-primary);
+  cursor: pointer;
+  border-radius: var(--radius-3);
+  transition:
+    background-color var(--duration-fast) var(--easing-standard),
+    transform 120ms var(--easing-enter);
+}
+
+.el-icon-btn {
+  padding: 0;
+  color: var(--color-text-secondary);
+  background: transparent;
+  border: 0;
+}
+
+.el-more,
+.el-undo {
+  justify-self: start;
+  padding: 0 var(--space-4);
+  font-weight: 600;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-5);
+}
+
+.el-icon-btn:active,
+.el-more:active,
+.el-undo:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .el-icon-btn:hover {
+    color: var(--color-text-primary);
+    background: var(--color-surface-raised);
+  }
+
+  .el-more:hover,
+  .el-undo:hover {
+    border-color: var(--color-border);
+  }
+}
+
+/* Inline editor: the Entry_Form sits in the row without its own card chrome. */
+.el-editor {
+  padding: var(--space-2) 0 var(--space-3);
+  animation: el-open 180ms var(--easing-enter) both;
+}
+
+.el-editor .ef {
+  padding: var(--space-4);
+  background: var(--color-bg);
+  box-shadow: none;
+}
+
+@keyframes el-open {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes el-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The live region stays in the page while empty, out of the flow so it adds no gap. */
+.el-status:empty {
+  position: absolute;
+}
+
+.el-status--active {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
+  background: var(--color-surface-raised);
+  border-radius: var(--radius-4);
+}
+
+.el-message {
+  min-width: 0;
+  font-size: var(--font-size-caption);
+  font-weight: 500;
+}
+
+.el-message:focus {
+  outline: none;
+}
+
+.el-message:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.el-undo {
+  background: var(--color-surface);
+}
+
+.el-error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--font-size-caption);
+  font-weight: 600;
+}
+
+.el-error svg {
+  flex: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .el-icon-btn,
+  .el-more,
+  .el-undo {
+    transition: background-color var(--duration-fast) var(--easing-standard);
+  }
+
+  .el-icon-btn:active,
+  .el-more:active,
+  .el-undo:active {
+    transform: none;
+  }
+
+  .el-editor {
+    animation-name: el-fade;
+  }
+}

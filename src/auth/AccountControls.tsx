@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ACCOUNT_HREF, SIGN_IN_HREF, SIGN_UP_HREF, SYNC_STATUS_HREF } from '../home/useRoute';
 import type { DataStore } from '../data/dataStore';
 import type { RemoteDataStore, SyncStatus } from '../data/remoteStore';
+import { InfoIcon } from '../components/icons';
 import { useAuth } from './AuthContext';
 import './screens/authScreens.css';
 
@@ -9,15 +10,28 @@ export function isRemoteStore(store: DataStore): store is RemoteDataStore {
   return 'subscribeStatus' in store && 'getStatus' in store;
 }
 
-/** Guest: "Sign in" link. Signed in: email, account link and sign out. Nothing while restoring or unconfigured. */
+/** Avatar initials: first letters of the first two words of the name, else the email's first letter. */
+function initialsFor(displayName: string | null | undefined, email: string): string {
+  const words = (displayName ?? '').trim().split(/\s+/).filter(Boolean);
+  const letters = words.length > 0 ? words.slice(0, 2).map((w) => w[0]).join('') : email.trim().charAt(0);
+  return letters.toUpperCase() || '?';
+}
+
+/** Guest: "Sign in" link. Signed in: account pill (avatar and name) and sign out. Nothing while restoring or unconfigured. */
 export function AuthControls() {
   const { state, service } = useAuth();
   if (!state.configured || state.mode === 'restoring') return null;
   if (state.mode === 'guest') return <SignInControl />;
+  const { displayName, email } = state.user;
   return (
     <div className="account-menu">
-      <span className="account-menu-email" title={state.user.email}>{state.user.email}</span>
-      <a className="auth-btn auth-btn--ghost" href={ACCOUNT_HREF}>Account</a>
+      <a className="account-pill" href={ACCOUNT_HREF} title={email}>
+        <span className="account-avatar" aria-hidden="true">
+          {initialsFor(displayName, email)}
+        </span>
+        <span className="account-name">{displayName || email}</span>
+        <span className="sr-only">, account</span>
+      </a>
       <button type="button" className="auth-btn auth-btn--ghost" onClick={() => void service.signOut()}>
         Sign out
       </button>
@@ -72,7 +86,7 @@ export function SyncStatusIndicator({ store }: { store: DataStore }) {
           {LABELS[status.state]}
           {status.pending > 0 ? ` (${status.pending})` : ''}
         </span>
-        <a className="auth-link" href={SYNC_STATUS_HREF}>Details</a>
+        <a className="auth-link sync-status-link" href={SYNC_STATUS_HREF}>Details</a>
       </p>
       {status.conflicts > 0 && isRemoteStore(store) && (
         <p className="auth-alert" role="status">
@@ -92,8 +106,12 @@ export function GuestModeNotice() {
   if (!state.configured || state.mode !== 'guest') return null;
   return (
     <p className="guest-notice">
-      You are using EcoTrack AI as a guest. Your data stays on this device.{' '}
-      <a className="auth-link" href={SIGN_UP_HREF}>Create an account</a> to keep it in sync.
+      <InfoIcon className="guest-notice-icon" size={20} weight="regular" aria-hidden="true" focusable="false" />
+      <span className="guest-notice-text">You're using EcoTrack AI as a guest, so your entries stay on this device.</span>
+      <a className="auth-btn auth-btn--ghost guest-notice-link" href={SIGN_UP_HREF}>
+        Create an account
+      </a>
     </p>
   );
 }
+

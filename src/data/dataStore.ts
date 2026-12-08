@@ -1,11 +1,5 @@
 import { z } from 'zod';
-import {
-  ActivityEntrySchema,
-  ReportingPeriodSchema,
-  type ActivityEntry,
-  type BackupFile,
-} from '../domain/types';
-import { createBackup, parseBackup } from './backup';
+import { ActivityEntrySchema, ReportingPeriodSchema, type ActivityEntry } from '../domain/types';
 import { openDefaultBackend, type StorageBackend } from './backends';
 
 export const UserSettingsSchema = z.object({
@@ -53,12 +47,6 @@ export class DataStoreValidationError extends Error {
   }
 }
 
-export interface ImportBackupResult {
-  imported: number;
-  skipped: number;
-  errors: string[];
-}
-
 export interface DataStore {
   getEntries(): Promise<ActivityEntry[]>;
   /** Like getEntries but also reports how many invalid records were skipped. */
@@ -67,13 +55,8 @@ export interface DataStore {
   deleteEntry(id: string): Promise<void>;
   getSettings(): Promise<UserSettings>;
   saveSettings(settings: UserSettings): Promise<void>;
-  deleteAllData(): Promise<void>;
-  exportBackup(): Promise<BackupFile>;
-  /**
-   * Accepts backup JSON text or a decoded object. The whole file is validated before any write;
-   * if invalid, nothing is imported and `errors` holds the first failure (Req 8.2, 8.3).
-   */
-  importBackup(input: BackupFile | string | unknown): Promise<ImportBackupResult>;
+  /** Removes every entry the user entered ("Remove my usage data", Req 7.2). Settings stay. */
+  clearEntries(): Promise<void>;
 }
 
 async function guard<T>(operation: string, fn: () => Promise<T>): Promise<T> {
@@ -133,22 +116,8 @@ export function createDataStore(backend: StorageBackend): DataStore {
         await backend.putSettingsRecord(parsed.data);
       });
     },
-    deleteAllData() {
-      return guard('deleteAllData', () => backend.clearAll());
-    },
-    async exportBackup() {
-      return createBackup(await getEntries());
-    },
-    importBackup(input) {
-      return guard('importBackup', async () => {
-        const result = parseBackup(input);
-        if (!result.ok) return { imported: 0, skipped: 0, errors: [result.error] };
-        // Every record is validated before the first write, so a rejected file changes nothing.
-        for (const entry of result.file.entries) {
-          await backend.putEntryRecord(entry.id, entry);
-        }
-        return { imported: result.file.entries.length, skipped: 0, errors: [] };
-      });
+    clearEntries() {
+      return guard('clearEntries', () => backend.clearEntryRecords());
     },
   };
 }

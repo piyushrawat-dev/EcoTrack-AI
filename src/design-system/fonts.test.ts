@@ -33,7 +33,7 @@ describe('self-hosted fonts', () => {
   it('defines distinct display and text families, each with non-system web fonts first', () => {
     const display = fontsCss.match(/--font-display:\s*([^;]+);/)?.[1] ?? '';
     const text = fontsCss.match(/--font-text:\s*([^;]+);/)?.[1] ?? '';
-    expect(display.startsWith("'Fraunces'")).toBe(true);
+    expect(display.startsWith("'Geist'")).toBe(true);
     expect(text.startsWith("'IBM Plex Sans'")).toBe(true);
     expect(display).not.toEqual(text);
   });
@@ -46,7 +46,7 @@ describe('self-hosted fonts', () => {
       expect(block).toMatch(/ascent-override:\s*[\d.]+%/);
       expect(block).toMatch(/descent-override:\s*[\d.]+%/);
     }
-    expect(fontsCss).toMatch(/--font-display:[^;]*'Fraunces Fallback'/);
+    expect(fontsCss).toMatch(/--font-display:[^;]*'Geist Fallback'/);
     expect(fontsCss).toMatch(/--font-text:[^;]*'IBM Plex Sans Fallback'/);
   });
 

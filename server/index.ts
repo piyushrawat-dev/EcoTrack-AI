@@ -1,6 +1,7 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { handleExplain } from './explainHandler';
 import { handleQna } from './qnaHandler';
+import { handleRecommend } from './recommendHandler';
 import { clientKey, createRateLimiter, type RateLimiter } from './rateLimit';
 
 const PORT = Number(process.env.PORT ?? 8787);
@@ -24,6 +25,12 @@ const ROUTES: Record<string, Route> = {
   '/api/qna': {
     handle: (b) => handleQna(b),
     limiter: createRateLimiter({ limit: 10, windowMs: MINUTE }, { limit: 100, windowMs: DAY }),
+  },
+  // Exact path match, so this never catches '/api/recommendations/explain' above.
+  '/api/recommendations': {
+    handle: (b) => handleRecommend(b),
+    // One call per changed usage profile (debounced and cached in the browser).
+    limiter: createRateLimiter({ limit: 20, windowMs: MINUTE }, { limit: 200, windowMs: DAY }),
   },
 };
 

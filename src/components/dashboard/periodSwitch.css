@@ -1,0 +1,95 @@
+/* PeriodSwitch: a pill track of four equal radios with a sliding thumb. Values come from design-system tokens. */
+
+.ps {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.ps-legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+.ps-track {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 2px;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-5);
+  isolation: isolate;
+}
+
+/* The thumb is one column wide and moves by whole columns (its own width). */
+.ps-thumb {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  z-index: 0;
+  width: calc((100% - 4px) / 4);
+  background: var(--color-accent);
+  border-radius: var(--radius-5);
+  box-shadow: var(--elevation-1);
+  transform: translateX(calc(var(--ps-index, 0) * 100%));
+  transition: transform 220ms var(--easing-move);
+}
+
+.ps-option {
+  position: relative;
+  z-index: 1;
+  display: block;
+  min-width: 0;
+}
+
+/* The native radio stays focusable and clickable but is visually replaced by the face. */
+.ps-option input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.ps-face {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 var(--space-2);
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  border-radius: var(--radius-5);
+  transition: color var(--duration-fast) var(--easing-standard);
+}
+
+.ps-option input:checked + .ps-face {
+  font-weight: 600;
+  color: var(--color-on-accent);
+}
+
+.ps-option input:focus-visible + .ps-face {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ps-option:hover input:not(:checked) + .ps-face {
+    color: var(--color-text-primary);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ps-thumb {
+    transition: none;
+  }
+}

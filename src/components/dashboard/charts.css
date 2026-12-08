@@ -1,3 +1,4 @@
+/* A chart panel inside a dashboard card ("By category" in What drives it). */
 .chart {
   display: grid;
   /* An implicit auto column would grow to the min-content of the nowrap table. */
@@ -5,12 +6,7 @@
   gap: var(--space-4);
   min-width: 0;
   max-width: 100%;
-  padding: var(--space-5);
   color: var(--color-text-primary);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-3);
-  box-shadow: var(--elevation-1);
 }
 
 .chart-header {
@@ -23,7 +19,8 @@
 
 .chart-title {
   margin: 0;
-  font-size: var(--font-size-title);
+  font-size: 1rem;
+  font-weight: 600;
 }
 
 .chart-note,
@@ -38,14 +35,30 @@
   align-items: center;
   min-width: 44px;
   min-height: 44px;
-  padding: var(--space-2) var(--space-4);
+  padding: 0 var(--space-4);
   font: inherit;
+  font-size: var(--font-size-caption);
   font-weight: 600;
   color: var(--color-text-primary);
   background: var(--color-surface-raised);
-  border: 2px solid var(--color-border);
-  border-radius: var(--radius-2);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-5);
   cursor: pointer;
+  transition:
+    border-color var(--duration-fast) var(--easing-standard),
+    transform 120ms var(--easing-enter);
+}
+
+.chart-clear:active,
+.chart-summary:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .chart-clear:hover,
+  .chart-summary:hover {
+    border-color: var(--color-border);
+  }
 }
 
 .chart-summary {
@@ -60,7 +73,7 @@
 .chart-summary:focus-visible,
 .cbc-legend-item:focus-visible,
 .chart-table-wrap:focus-visible {
-  outline: 3px solid var(--color-accent);
+  outline: 2px solid var(--color-focus-ring);
   outline-offset: 2px;
 }
 
@@ -70,6 +83,7 @@
 }
 
 .chart-plot {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   min-width: 0;
@@ -77,33 +91,24 @@
   justify-items: center;
 }
 
-.cbc-svg,
-.trend-svg {
+.cbc-svg {
   width: 100%;
+  max-width: 260px;
   height: auto;
   overflow: visible;
 }
 
-.cbc-svg {
-  max-width: 320px;
-}
-
-.trend-svg {
-  max-width: 560px;
-}
-
 .cbc-seg {
   cursor: pointer;
-  transition: opacity var(--duration-fast, 150ms) ease;
+  transition: opacity var(--duration-fast) var(--easing-standard);
 }
 
 .cbc-seg[data-dimmed='true'] {
   opacity: 0.35;
 }
 
-.cbc-seg:focus-visible,
-.trend-row:focus-visible {
-  outline: 3px solid var(--color-accent);
+.cbc-seg:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
   outline-offset: 2px;
 }
 
@@ -111,50 +116,55 @@
   font-family: var(--font-display);
   font-size: 26px;
   font-weight: 600;
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
   fill: var(--color-text-primary);
 }
 
-.cbc-unit,
-.trend-label {
+.cbc-unit {
   font-size: 14px;
   fill: var(--color-text-secondary);
 }
 
-.trend-value {
-  font-size: 14px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  fill: var(--color-text-primary);
-}
-
-.trend-track {
-  fill: var(--color-surface-raised);
-}
-
-.trend-row[data-current='true'] .trend-label {
-  fill: var(--color-text-primary);
-  font-weight: 700;
-}
-
+/* Tooltip: floats over the top of the plot; nothing is rendered while idle. */
 .chart-tooltip {
-  display: grid;
-  gap: var(--space-1);
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 320px;
-  min-height: 3.5em;
-  padding: var(--space-2) var(--space-3);
-  text-align: center;
-  color: var(--color-text-secondary);
-  background: var(--color-surface-raised);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-2);
-  font-variant-numeric: tabular-nums;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
 }
 
-.chart-tooltip[data-visible='true'] {
+.chart-tooltip-body {
+  display: grid;
+  gap: 2px;
+  max-width: 100%;
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-size-caption);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
   color: var(--color-text-primary);
+  background: var(--color-surface);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-3);
+  box-shadow: var(--elevation-2);
+  animation: chart-tip-in 125ms var(--easing-enter) both;
+}
+
+@keyframes chart-tip-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes chart-tip-fade {
+  from {
+    opacity: 0;
+  }
 }
 
 .cbc-legend {
@@ -168,7 +178,7 @@
 .cbc-legend-item {
   --chart-color: var(--color-accent);
   display: grid;
-  grid-template-columns: auto 1fr auto auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-3);
   box-sizing: border-box;
@@ -179,51 +189,68 @@
   text-align: left;
   color: var(--color-text-primary);
   background: var(--color-surface-raised);
-  border: 2px solid var(--color-border);
-  border-left: var(--space-2) solid var(--chart-color);
-  border-radius: var(--radius-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-3);
   cursor: pointer;
+  transition:
+    border-color var(--duration-fast) var(--easing-standard),
+    transform var(--duration-fast) var(--easing-standard);
 }
 
 .cbc-legend-item[aria-pressed='true'] {
   border-color: var(--chart-color);
+  box-shadow: inset 0 0 0 1px var(--chart-color);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cbc-legend-item:hover {
+    border-color: var(--color-border);
+    transform: scale(1.01);
+  }
 }
 
 .cbc-swatch {
-  display: inline-flex;
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
   color: var(--chart-color);
+  background: color-mix(in srgb, var(--chart-color) 12%, transparent);
+  border-radius: var(--radius-2);
+}
+
+.cbc-legend-name {
+  display: grid;
+  min-width: 0;
 }
 
 .cbc-legend-label {
   font-weight: 600;
-  overflow-wrap: anywhere;
 }
 
-.cbc-legend-value,
-.cbc-legend-percent {
+.cbc-legend-figures {
+  display: grid;
+  justify-items: end;
+  text-align: right;
+}
+
+.cbc-legend-value {
+  font-family: var(--font-display);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-.cbc-selected {
-  grid-column: 2 / -1;
-  font-size: var(--font-size-small, 0.875rem);
+.cbc-legend-percent {
+  font-size: var(--font-size-caption);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
   color: var(--color-text-secondary);
 }
 
-.trend-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.trend-legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
+.cbc-selected {
+  font-size: var(--font-size-caption);
+  color: var(--color-text-secondary);
 }
 
 .chart-table-wrap {
@@ -250,11 +277,33 @@
   padding: var(--space-2) var(--space-3);
   text-align: left;
   white-space: nowrap;
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-hairline);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .cbc-seg {
     transition: none;
+  }
+
+  .cbc-legend-item {
+    transition: border-color var(--duration-fast) var(--easing-standard);
+  }
+
+  .cbc-legend-item:hover {
+    transform: none;
+  }
+
+  .chart-clear,
+  .chart-summary {
+    transition: border-color var(--duration-fast) var(--easing-standard);
+  }
+
+  .chart-clear:active,
+  .chart-summary:active {
+    transform: none;
+  }
+
+  .chart-tooltip-body {
+    animation-name: chart-tip-fade;
   }
 }

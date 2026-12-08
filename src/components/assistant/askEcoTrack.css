@@ -126,8 +126,10 @@
   cursor: pointer;
 }
 
-.aet-chip:hover {
-  border-color: var(--color-text-primary);
+@media (hover: hover) and (pointer: fine) {
+  .aet-chip:hover {
+    border-color: var(--color-text-primary);
+  }
 }
 
 .aet-msg {
@@ -162,7 +164,8 @@
   height: 6px;
   border-radius: 50%;
   background: var(--color-text-secondary);
-  animation: aet-dot 1s var(--easing-standard) infinite;
+  /* Capped at 5 pulses; the "EcoTrack is answering" status text stays for the whole wait. */
+  animation: aet-dot 1s var(--easing-standard) 5;
 }
 
 .aet-typing span[aria-hidden]:nth-of-type(3) {
@@ -184,9 +187,27 @@
 }
 
 .aet-error {
-  margin: 0 var(--space-4) var(--space-2);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  max-width: none;
+  margin: 0 var(--space-4) var(--space-3);
+  padding: var(--space-2) var(--space-3);
   font-size: var(--font-size-caption);
-  color: var(--color-category-products);
+  color: var(--color-text-primary);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-3);
+}
+
+.aet-error-icon {
+  flex: none;
+  margin-top: 1px;
+}
+
+/* Not configured is a state of the server, not a failure of the question. */
+.aet-error--not-configured {
+  border-color: var(--color-hairline);
 }
 
 .aet-form {
@@ -255,6 +276,51 @@
   .aet {
     right: var(--space-3);
     bottom: var(--space-3);
+  }
+}
+
+/* Inline variant: a dashboard section (#ask-ecotrack), always open and in the page flow. */
+.aet--inline {
+  position: static;
+  right: auto;
+  bottom: auto;
+  z-index: auto;
+  display: block;
+  width: 100%;
+}
+
+.aet--inline .aet-panel {
+  width: 100%;
+  height: min(34rem, 80dvh);
+  border-color: var(--color-hairline);
+  border-radius: var(--radius-4);
+  box-shadow: var(--elevation-1);
+}
+
+.aet--inline .aet-header {
+  background: var(--color-surface);
+  border-bottom-color: var(--color-hairline);
+}
+
+.aet--inline .aet-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.aet--inline .aet-form {
+  border-top-color: var(--color-hairline);
+}
+
+.aet--inline .aet-input,
+.aet--inline .aet-send,
+.aet--inline .aet-chip {
+  border-radius: var(--radius-3);
+}
+
+@media (min-width: 1024px) {
+  .aet--inline .aet-panel {
+    height: min(40rem, calc(100dvh - 2 * var(--space-4)));
   }
 }
 

@@ -50,17 +50,23 @@ describe.each(backends)('DataStore (%s backend)', (_name, make) => {
     );
   });
 
-  // Feature: ecotrack-ai, Property 19: Delete-all empties the store
+  // Feature: ecotrack-ai, "Remove my usage data" empties the entries and keeps the settings
   // **Validates: Requirements 7.2**
-  it('deleteAllData removes entries and resets settings', async () => {
+  it('clearEntries removes every entry and keeps settings', async () => {
     await fc.assert(
       fc.asyncProperty(fc.array(entryArb, { maxLength: 10 }), async (entries) => {
         const store = createDataStore(make());
         for (const e of entries) await store.saveEntry(e);
-        await store.saveSettings({ ...DEFAULT_SETTINGS, colorScheme: 'dark' });
-        await store.deleteAllData();
+        const settings = { ...DEFAULT_SETTINGS, colorScheme: 'dark' as const, dismissedRecommendationIds: ['rec.a'] };
+        await store.saveSettings(settings);
+        await store.clearEntries();
         expect(await store.getEntries()).toEqual([]);
-        expect(await store.getSettings()).toEqual(DEFAULT_SETTINGS);
+        expect(await store.getSettings()).toEqual(settings);
+        // The store keeps working after a clear.
+        if (entries[0]) {
+          await store.saveEntry(entries[0]);
+          expect(await store.getEntries()).toEqual([entries[0]]);
+        }
       }),
       { numRuns: 30 },
     );
