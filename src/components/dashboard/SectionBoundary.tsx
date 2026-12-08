@@ -2,6 +2,7 @@ import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import { useReveal } from '../../design-system/motion';
 import { useAppState } from '../../state';
+import { WarningCircleIcon } from '../icons';
 import './dashboard.css';
 
 interface BoundaryProps {
@@ -32,9 +33,7 @@ export class SectionBoundary extends Component<BoundaryProps, BoundaryState> {
       return (
         <div className="dsb-message dsb-message--error" role="alert">
           <p>
-            <span className="dsb-mark" aria-hidden="true">
-              !
-            </span>{' '}
+            <WarningCircleIcon className="dsb-mark" size={20} weight="regular" aria-hidden="true" focusable="false" />
             The {this.props.title} section could not be displayed.
           </p>
           <button type="button" className="dsb-button" onClick={this.reset}>
@@ -64,17 +63,20 @@ export function DashboardSection({ title, children }: DashboardSectionProps) {
   let body: ReactNode;
   if (loading) {
     body = (
-      <p className="dsb-message" role="status" aria-live="polite">
-        <span className="dsb-spinner" aria-hidden="true" /> Loading {title}…
-      </p>
+      <div className="dsb-skeleton">
+        <span className="dsb-bar dsb-bar--short" aria-hidden="true" />
+        <span className="dsb-bar" aria-hidden="true" />
+        <span className="dsb-bar dsb-bar--mid" aria-hidden="true" />
+        <p className="dsb-loading" role="status" aria-live="polite">
+          Loading {title}...
+        </p>
+      </div>
     );
   } else if (error) {
     body = (
       <div className="dsb-message dsb-message--error" role="alert">
         <p>
-          <span className="dsb-mark" aria-hidden="true">
-            !
-          </span>{' '}
+          <WarningCircleIcon className="dsb-mark" size={20} weight="regular" aria-hidden="true" focusable="false" />
           Could not load your data for {title}: {error}
         </p>
         <button type="button" className="dsb-button" onClick={() => void retry()}>

@@ -6,9 +6,15 @@ import type {
   AuthService,
   AuthState,
   SignInResult,
+  SessionUserLike,
   SignUpResult,
 } from './types';
-import { validateEmailFormat, validatePasswordLength } from './validation';
+import {
+  normalizeDisplayName,
+  validateDisplayName,
+  validateEmailFormat,
+  validatePasswordLength,
+} from './validation';
 
 export const LOCKOUT_MAX_FAILURES = 5;
 export const LOCKOUT_WINDOW_MS = 10 * 60 * 1000;
@@ -17,10 +23,11 @@ const FAILURE_KEY = 'ecotrack-ai:auth-failures';
 
 const MESSAGES: Record<AuthErrorCode, string> = {
   invalid_credentials: 'The email or password is incorrect.',
-  email_not_confirmed: 'Confirm your email address first. Check your inbox for the confirmation link.',
   rate_limited: 'Too many failed attempts. Wait a few minutes before trying again.',
   weak_password: 'Use a password of at least 8 characters.',
+  email_taken: 'An account with this email already exists. Sign in instead.',
   invalid_email: 'Enter a valid email address.',
+  invalid_name: 'Enter your name (up to 80 characters).',
   password_mismatch: 'The two passwords do not match.',
   network: 'Could not reach the server. Check your connection and try again.',
   not_configured: 'Accounts are not configured for this copy of EcoTrack AI. You can keep using it as a guest.',
@@ -28,7 +35,7 @@ const MESSAGES: Record<AuthErrorCode, string> = {
 };
 
 export const SIGN_UP_MESSAGE =
-  'If this email can be used, a confirmation link is on its way. Open it to finish creating your account.';
+  'Account created. Confirm your email address from the message we sent, then sign in.';
 export const RESET_MESSAGE = 'If an account exists for this email, a password reset link is on its way.';
 
 const err = (code: AuthErrorCode): AuthError => ({ code, message: MESSAGES[code] });
@@ -96,10 +103,16 @@ export function createAuthService(client: AuthClientLike | null, opts: AuthServi
     state = next;
     listeners.forEach((l) => l(state));
   };
-  const fromSession = (session: { user: { id: string; email?: string | null } } | null): AuthState =>
-    session
-      ? { mode: 'signedIn', configured: true, user: { id: session.user.id, email: session.user.email ?? '' } }
-      : { mode: 'guest', configured: true };
+  const fromSession = (session: { user: SessionUserLike } | null): AuthState => {
+    if (!session) return { mode: 'guest', configured: true };
+    const raw = session.user.user_metadata?.display_name;
+    const displayName = typeof raw === 'string' && raw.trim() ? raw.trim() : undefined;
+    return {
+      mode: 'signedIn',
+      configured: true,
+      user: { id: session.user.id, email: session.user.email ?? '', ...(displayName ? { displayName } : {}) },
+    };
+  };
 
   if (client) {
     if (opts.broadcast !== false && typeof BroadcastChannel !== 'undefined') {
@@ -148,28 +161,35 @@ export function createAuthService(client: AuthClientLike | null, opts: AuthServi
       return () => listeners.delete(listener);
     },
 
-    async signUp(email, password, confirmation): Promise<SignUpResult> {
+    async signUp(email, password, confirmation, displayName): Promise<SignUpResult> {
       const blocked = guard<SignUpResult>();
       if (blocked) return blocked;
       const e = email.trim();
+      if (!validateDisplayName(displayName ?? '')) return { ok: false, error: err('invalid_name') };
       if (!validateEmailFormat(e)) return { ok: false, error: err('invalid_email') };
       if (!validatePasswordLength(password)) return { ok: false, error: err('weak_password') };
       if (password !== confirmation) return { ok: false, error: err('password_mismatch') };
       try {
-        const { error } = await client!.auth.signUp({
+        // The name travels as auth user metadata; a database trigger copies it into public.profiles.
+        const { data, error } = await client!.auth.signUp({
           email: e,
           password,
-          options: { emailRedirectTo: redirectUrl('#/app') },
+          options: { data: { display_name: normalizeDisplayName(displayName) } },
         });
         if (error && isNetworkError(error)) return { ok: false, error: err('network') };
         if (error && (error.status === 429 || error.code === 'over_request_rate_limit'))
           return { ok: false, error: err('rate_limited') };
         if (error && (error.code === 'weak_password' || error.status === 422 && /password/i.test(error.message)))
           return { ok: false, error: err('weak_password') };
-        // Only a duplicate account looks identical to success; any other failure is reported.
         if (error && (error.code === 'user_already_exists' || /already (been )?registered/i.test(error.message)))
-          return { ok: true, message: SIGN_UP_MESSAGE };
+          return { ok: false, error: err('email_taken') };
         if (error) return { ok: false, error: err('server_error') };
+        const session = (data as { session?: { user: SessionUserLike } | null } | null)?.session;
+        if (session) {
+          setState(fromSession(session));
+          return { ok: true, signedIn: true };
+        }
+        // No session: the project still has email confirmation on.
         return { ok: true, message: SIGN_UP_MESSAGE };
       } catch {
         return { ok: false, error: err('network') };
@@ -189,8 +209,6 @@ export function createAuthService(client: AuthClientLike | null, opts: AuthServi
           return { ok: true };
         }
         if (isNetworkError(error)) return { ok: false, error: err('network') };
-        if (error.code === 'email_not_confirmed' || /not confirmed/i.test(error.message))
-          return { ok: false, error: err('email_not_confirmed') };
         if (error.status === 429 || error.code === 'over_request_rate_limit')
           return { ok: false, error: err('rate_limited') };
         if (error.status !== undefined && error.status >= 500) return { ok: false, error: err('server_error') };
@@ -238,15 +256,6 @@ export function createAuthService(client: AuthClientLike | null, opts: AuthServi
         return { ok: false, error: err(isNetworkError(error) ? 'network' : 'server_error') };
       } catch {
         return { ok: false, error: err('network') };
-      }
-    },
-
-    async resendConfirmationEmail(email) {
-      if (!client) return;
-      try {
-        await client.auth.resend({ type: 'signup', email: email.trim(), options: { emailRedirectTo: redirectUrl('#/app') } });
-      } catch {
-        /* intentionally silent */
       }
     },
 

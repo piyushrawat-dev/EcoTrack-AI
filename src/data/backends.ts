@@ -11,7 +11,8 @@ export interface StorageBackend {
   deleteEntryRecord(id: string): Promise<void>;
   getSettingsRecord(): Promise<unknown | undefined>;
   putSettingsRecord(record: unknown): Promise<void>;
-  clearAll(): Promise<void>;
+  /** Removes every entry record. The settings record stays. */
+  clearEntryRecords(): Promise<void>;
 }
 
 export const DB_NAME = 'ecotrack-ai';
@@ -56,9 +57,8 @@ export class IndexedDbBackend implements StorageBackend {
   async putSettingsRecord(record: unknown): Promise<void> {
     await this.db.put(SETTINGS_STORE, record, SETTINGS_KEY);
   }
-  async clearAll(): Promise<void> {
-    const tx = this.db.transaction([ENTRIES_STORE, SETTINGS_STORE], 'readwrite');
-    await Promise.all([tx.objectStore(ENTRIES_STORE).clear(), tx.objectStore(SETTINGS_STORE).clear(), tx.done]);
+  async clearEntryRecords(): Promise<void> {
+    await this.db.clear(ENTRIES_STORE);
   }
 }
 
@@ -107,9 +107,8 @@ export class LocalStorageBackend implements StorageBackend {
   async putSettingsRecord(record: unknown): Promise<void> {
     this.storage.setItem(LS_SETTINGS_KEY, JSON.stringify(record));
   }
-  async clearAll(): Promise<void> {
+  async clearEntryRecords(): Promise<void> {
     this.storage.removeItem(LS_ENTRIES_KEY);
-    this.storage.removeItem(LS_SETTINGS_KEY);
   }
 }
 
@@ -134,9 +133,8 @@ export class MemoryBackend implements StorageBackend {
   async putSettingsRecord(record: unknown): Promise<void> {
     this.settings = record;
   }
-  async clearAll(): Promise<void> {
+  async clearEntryRecords(): Promise<void> {
     this.entries.clear();
-    this.settings = undefined;
   }
 }
 

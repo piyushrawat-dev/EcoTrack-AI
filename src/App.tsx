@@ -106,6 +106,7 @@ function AppContent() {
   }, []);
 
   const authControls = <AuthControls />;
+  const isDashboard = route !== 'account' && route !== 'sync-status';
 
   if (route in AUTH_SCREENS) {
     const Screen = AUTH_SCREENS[route as keyof typeof AUTH_SCREENS];
@@ -132,13 +133,33 @@ function AppContent() {
     );
   }
 
+  const isAccountRoute = route === 'account' || route === 'sync-status';
+  const dashboardTitle = state.mode === 'signedIn' ? 'Your footprint' : 'Footprint calculator';
+  const dashboardIntro =
+    state.mode === 'signedIn'
+      ? 'Log what you use each day. Your total so far, projections and history update as you go.'
+      : 'Pick a period, add your usage and see the carbon footprint it produces.';
+
   return (
-    <AppStateProvider key={`${accountId ?? 'guest'}:${reloadKey}`} store={store}>
+    <AppStateProvider
+      key={`${accountId ?? 'guest'}:${reloadKey}`}
+      store={store}
+      basis={accountId ? 'dailyAverage' : 'period'}
+    >
       {route === 'home' ? (
         <Home headerControls={<ColorSchemeToggle />} authControls={authControls} />
       ) : (
-        <AppShell headerControls={<ColorSchemeToggle />} authControls={authControls}>
-          {route === 'account' || route === 'sync-status' ? (
+        <AppShell
+          headerControls={<ColorSchemeToggle />}
+          authControls={authControls}
+          {...(isDashboard
+            ? { title: dashboardTitle, intro: dashboardIntro }
+            : {
+                title: 'Your account',
+                intro: 'Your profile and sync status.',
+              })}
+        >
+          {isAccountRoute ? (
             <ProtectedRoute route={route}>
               <AccountPage store={store} />
             </ProtectedRoute>

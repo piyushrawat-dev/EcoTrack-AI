@@ -613,6 +613,7 @@
 .privacy-list li:last-child {
   border-bottom: 1px solid var(--color-border);
 }
+
 .privacy-list strong {
   color: var(--color-accent);
 }
@@ -626,20 +627,12 @@
   color: var(--color-text-secondary);
   font-size: var(--font-size-lead);
 }
-.home-footer {
-  max-width: 80rem;
-  margin-inline: auto;
-  padding: var(--space-5) var(--space-4);
-  color: var(--color-text-secondary);
-  border-top: 1px solid var(--color-border);
-}
 
 @media (min-width: 640px) {
   .home-header,
   .hero,
   .section,
-  .closing,
-  .home-footer {
+  .closing {
     padding-inline: var(--space-6);
   }
   .cats {

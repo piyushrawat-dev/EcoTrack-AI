@@ -1,0 +1,339 @@
+/* Ask EcoTrack floating assistant; values come from design-system tokens. */
+
+.aet {
+  position: fixed;
+  right: var(--space-5);
+  bottom: var(--space-5);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-3);
+  color: var(--color-text-primary);
+  font-family: var(--font-text);
+}
+
+.aet-launcher {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: var(--space-2) var(--space-5);
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius-5);
+  box-shadow: var(--elevation-2);
+  cursor: pointer;
+  transition: transform var(--duration-fast) var(--easing-standard);
+}
+
+.aet-launcher:hover {
+  transform: translateY(-1px);
+}
+
+.aet-launcher:active {
+  transform: scale(0.97);
+}
+
+.aet-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(380px, calc(100vw - 2 * var(--space-5)));
+  height: min(560px, calc(100dvh - 120px));
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-4);
+  box-shadow: var(--elevation-3);
+  overflow: hidden;
+  transform-origin: bottom right;
+}
+
+.aet-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface-raised);
+}
+
+.aet-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--font-size-lead);
+}
+
+.aet-sub {
+  margin: 0;
+  font-size: var(--font-size-caption);
+  color: var(--color-text-secondary);
+}
+
+.aet-icon-btn {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--color-text-primary);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-2);
+  cursor: pointer;
+}
+
+.aet-icon-btn:hover {
+  background: var(--color-bg);
+}
+
+.aet-log {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.aet-empty p {
+  margin: 0 0 var(--space-3);
+  color: var(--color-text-secondary);
+}
+
+.aet-suggestions {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.aet-chip {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  font: inherit;
+  font-size: var(--font-size-caption);
+  text-align: left;
+  color: var(--color-text-primary);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-3);
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .aet-chip:hover {
+    border-color: var(--color-text-primary);
+  }
+}
+
+.aet-msg {
+  max-width: 88%;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-3);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+.aet-msg--user {
+  align-self: flex-end;
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+}
+
+.aet-msg--assistant {
+  align-self: flex-start;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+}
+
+.aet-typing {
+  display: inline-flex;
+  gap: var(--space-1);
+  padding: var(--space-3);
+}
+
+.aet-typing span[aria-hidden] {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-text-secondary);
+  /* Capped at 5 pulses; the "EcoTrack is answering" status text stays for the whole wait. */
+  animation: aet-dot 1s var(--easing-standard) 5;
+}
+
+.aet-typing span[aria-hidden]:nth-of-type(3) {
+  animation-delay: 0.15s;
+}
+
+.aet-typing span[aria-hidden]:nth-of-type(4) {
+  animation-delay: 0.3s;
+}
+
+@keyframes aet-dot {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.aet-error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  max-width: none;
+  margin: 0 var(--space-4) var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-size-caption);
+  color: var(--color-text-primary);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-3);
+}
+
+.aet-error-icon {
+  flex: none;
+  margin-top: 1px;
+}
+
+/* Not configured is a state of the server, not a failure of the question. */
+.aet-error--not-configured {
+  border-color: var(--color-hairline);
+}
+
+.aet-form {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4) 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.aet-input {
+  flex: 1;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  font: inherit;
+  color: var(--color-text-primary);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-2);
+  resize: none;
+}
+
+.aet-send {
+  min-width: 64px;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius-2);
+  cursor: pointer;
+}
+
+.aet-send:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.aet-note {
+  margin: 0;
+  padding: var(--space-2) var(--space-4) var(--space-3);
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+}
+
+.aet-launcher:focus-visible,
+.aet-icon-btn:focus-visible,
+.aet-chip:focus-visible,
+.aet-send:focus-visible,
+.aet-input:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.aet-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .aet {
+    right: var(--space-3);
+    bottom: var(--space-3);
+  }
+}
+
+/* Inline variant: a dashboard section (#ask-ecotrack), always open and in the page flow. */
+.aet--inline {
+  position: static;
+  right: auto;
+  bottom: auto;
+  z-index: auto;
+  display: block;
+  width: 100%;
+}
+
+.aet--inline .aet-panel {
+  width: 100%;
+  height: min(34rem, 80dvh);
+  border-color: var(--color-hairline);
+  border-radius: var(--radius-4);
+  box-shadow: var(--elevation-1);
+}
+
+.aet--inline .aet-header {
+  background: var(--color-surface);
+  border-bottom-color: var(--color-hairline);
+}
+
+.aet--inline .aet-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.aet--inline .aet-form {
+  border-top-color: var(--color-hairline);
+}
+
+.aet--inline .aet-input,
+.aet--inline .aet-send,
+.aet--inline .aet-chip {
+  border-radius: var(--radius-3);
+}
+
+@media (min-width: 1024px) {
+  .aet--inline .aet-panel {
+    height: min(40rem, calc(100dvh - 2 * var(--space-4)));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aet-launcher,
+  .aet-typing span[aria-hidden] {
+    transition: none;
+    animation: none;
+  }
+}
+
+@media print {
+  .aet {
+    display: none;
+  }
+}

@@ -1,21 +1,28 @@
 /* Entry_Form styles. Every value comes from design-system token variables (Req 9.2, 9.4). */
 
+/* The form is a size container: its fields and tiles follow its own width, so it fits the rail and the page. */
 .ef {
   --ef-category: var(--color-accent);
+  container: ef / inline-size;
   display: grid;
   gap: var(--space-5);
-  max-width: 44rem;
-  padding: var(--space-5);
+  min-width: 0;
+  padding: clamp(var(--space-4), 2.2vw, 1.75rem);
   background: var(--color-surface);
   color: var(--color-text-primary);
-  border: 1px solid var(--color-border);
-  border-left: var(--space-2) solid var(--ef-category);
-  border-radius: var(--radius-3);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-4);
   box-shadow: var(--elevation-1);
 }
 
 .ef-title {
-  font-size: var(--font-size-title);
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+h3.ef-title {
+  font-size: 1rem;
 }
 
 /* Category picker ------------------------------------------------------- */
@@ -40,10 +47,17 @@
   font-size: var(--font-size-caption);
 }
 
+/* Category tiles: 2 x 2, one row of 4 once the form is 34rem wide. */
 .ef-category-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-2);
+}
+
+@container ef (min-width: 34rem) {
+  .ef-category-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 .ef-category {
@@ -64,46 +78,59 @@
 }
 
 .ef-category-face {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: 44px;
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--space-1);
+  min-height: 4.5rem;
   min-width: 44px;
-  padding: var(--space-2) var(--space-4);
+  padding: var(--space-2);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-align: center;
   color: var(--color-text-primary);
   background: var(--color-surface-raised);
-  border: 2px solid var(--color-border);
+  border: 1px solid var(--color-hairline);
   border-radius: var(--radius-3);
   transition:
     background-color var(--duration-fast) var(--easing-standard),
     border-color var(--duration-fast) var(--easing-standard);
 }
 
-.ef-category-face svg {
+.ef-category-face > svg:first-child {
   flex: none;
   color: var(--ef-cat);
 }
 
-.ef-category:hover .ef-category-face {
-  border-color: var(--ef-cat);
+@media (hover: hover) and (pointer: fine) {
+  .ef-category:hover .ef-category-face {
+    border-color: var(--ef-cat);
+  }
 }
 
 .ef-category input:checked + .ef-category-face {
   border-color: var(--ef-cat);
-  background: color-mix(in srgb, var(--ef-cat) 16%, var(--color-surface));
+  background: color-mix(in srgb, var(--ef-cat) 14%, var(--color-surface));
   font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--ef-cat);
 }
 
 /* A check mark shows the selected state without relying on color alone (Req 12.6). */
-.ef-category input:checked + .ef-category-face::after {
-  content: '\2713';
-  margin-left: auto;
+.ef-check {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: none;
   color: var(--ef-cat);
-  font-weight: 700;
+}
+
+.ef-category input:checked + .ef-category-face .ef-check {
+  display: block;
 }
 
 .ef-category input:focus-visible + .ef-category-face {
-  outline: 3px solid var(--color-focus-ring);
+  outline: 2px solid var(--color-focus-ring);
   outline-offset: 2px;
 }
 
@@ -133,8 +160,8 @@
   font: inherit;
   color: var(--color-text-primary);
   background: var(--color-bg);
-  border: 2px solid var(--color-border);
-  border-radius: var(--radius-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-3);
 }
 
 .ef-input-wrap .ef-control {
@@ -153,7 +180,7 @@
 }
 
 .ef-control:focus-visible {
-  outline: 3px solid var(--color-focus-ring);
+  outline: 2px solid var(--color-focus-ring);
   outline-offset: 2px;
 }
 
@@ -243,6 +270,10 @@
 }
 
 .ef-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
   min-width: 44px;
   min-height: 44px;
   padding: var(--space-2) var(--space-5);
@@ -250,16 +281,27 @@
   font-weight: 600;
   color: var(--color-text-primary);
   background: var(--color-surface-raised);
-  border: 2px solid var(--color-border);
-  border-radius: var(--radius-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-3);
   cursor: pointer;
   transition:
     background-color var(--duration-fast) var(--easing-standard),
-    border-color var(--duration-fast) var(--easing-standard);
+    border-color var(--duration-fast) var(--easing-standard),
+    transform 120ms var(--easing-enter);
 }
 
-.ef-button:hover:not(:disabled) {
-  border-color: var(--color-text-primary);
+.ef-button svg {
+  flex: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ef-button:hover:not(:disabled) {
+    border-color: var(--color-text-primary);
+  }
+}
+
+.ef-button:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 .ef-button:disabled {
@@ -278,22 +320,38 @@
   border-style: dashed;
 }
 
-@media (min-width: 640px) {
-  .ef-category-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
+/* Narrow forms: the main action spans the full width. */
+.ef-button--primary {
+  flex: 1 1 100%;
+}
 
-  .ef-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .ef-field--wide {
-    grid-column: 1 / -1;
+@container ef (min-width: 34rem) {
+  .ef-button--primary {
+    flex: 0 1 auto;
   }
 }
 
-@media (min-width: 1024px) {
-  .ef-category-grid {
-    grid-template-columns: repeat(4, 1fr);
+/* Two fields per row only in a wide form and from a 640px viewport (Req 13.4). */
+@media (min-width: 640px) {
+  @container ef (min-width: 34rem) {
+    .ef-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ef-field--wide {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ef-button {
+    transition:
+      background-color var(--duration-fast) var(--easing-standard),
+      border-color var(--duration-fast) var(--easing-standard);
+  }
+
+  .ef-button:active:not(:disabled) {
+    transform: none;
   }
 }

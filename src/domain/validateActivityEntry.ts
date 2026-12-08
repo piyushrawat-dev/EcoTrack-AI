@@ -20,6 +20,7 @@ const FIELD_LABELS: Record<string, string> = {
   id: 'Id',
   createdAt: 'Created at',
   updatedAt: 'Updated at',
+  usageDate: 'Usage date',
   'details.sourceType': 'Energy source',
   'details.mode': 'Transport mode',
   'details.distanceKm': 'Distance (km)',

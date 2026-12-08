@@ -1,6 +1,11 @@
-/* App shell, responsive layout, and color scheme toggle. Values come from design-system tokens. */
+/*
+ * App shell: page container, floating island navbar with a container-query menu, page intro,
+ * account pill and the color scheme toggle. Values come from design-system tokens.
+ */
 
 .shell {
+  --page-max: 88rem;
+  --page-gutter: var(--space-4);
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -8,35 +13,335 @@
   max-width: 100%;
 }
 
-.shell-header,
-.shell-main,
-.shell-footer {
-  width: 100%;
-  max-width: 90rem;
+.shell-nav,
+.shell-main {
+  width: min(100% - 2 * var(--page-gutter), var(--page-max));
   margin-inline: auto;
-  padding-inline: var(--space-4);
 }
 
-.shell-header {
+/* Navbar: a static floating island. The container query below collapses it by its own width. */
+.shell-nav {
+  container: shellnav / inline-size;
+  position: relative;
+  z-index: var(--z-dropdown);
+  padding-top: var(--space-3);
+}
+
+.shell-nav-inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 3.5rem;
+  padding: 6px 6px 6px 16px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-5);
+  box-shadow: var(--elevation-1);
+}
+
+.shell-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 2.75rem;
+  margin-inline-end: auto;
+  padding-inline-end: var(--space-2);
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  color: var(--color-text-primary);
+  text-decoration: none;
+  border-radius: var(--radius-5);
+}
+
+.shell-brand-mark {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  background: var(--color-signal);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--color-text-primary) 70%, transparent);
+}
+
+.shell-menu-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  padding: 0 var(--space-4);
+  font: inherit;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  background: var(--color-surface-raised);
+  border: 0;
+  border-radius: var(--radius-5);
+  cursor: pointer;
+  transition: transform var(--duration-fast) var(--easing-standard);
+}
+.shell-menu-btn:active {
+  transform: scale(0.97);
+}
+
+/* Three bars that become a cross while the menu is open. */
+.shell-menu-icon,
+.shell-menu-icon::before,
+.shell-menu-icon::after {
+  display: block;
+  width: 1rem;
+  height: 1.5px;
+  background: currentColor;
+  border-radius: 2px;
+  transition: transform var(--duration-base) var(--easing-standard);
+}
+.shell-menu-icon {
+  position: relative;
+}
+.shell-menu-icon::before,
+.shell-menu-icon::after {
+  content: '';
+  position: absolute;
+  left: 0;
+}
+.shell-menu-icon::before {
+  top: -5px;
+}
+.shell-menu-icon::after {
+  top: 5px;
+}
+.shell-menu-btn[aria-expanded='true'] .shell-menu-icon {
+  background: transparent;
+}
+.shell-menu-btn[aria-expanded='true'] .shell-menu-icon::before {
+  transform: translateY(5px) rotate(45deg);
+}
+.shell-menu-btn[aria-expanded='true'] .shell-menu-icon::after {
+  transform: translateY(-5px) rotate(-45deg);
+}
+
+/* Narrow bar: the links and controls drop down as a card that grows from the Menu button. */
+.shell-menu {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  z-index: var(--z-dropdown);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: min(22rem, 100%);
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-4);
+  box-shadow: var(--elevation-3);
+  transform-origin: top right;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px) scale(0.98);
+  transition:
+    opacity 140ms var(--easing-exit),
+    transform 140ms var(--easing-exit),
+    visibility 0s linear 140ms;
+}
+.shell-menu[data-open='true'] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 180ms var(--easing-enter),
+    transform 180ms var(--easing-enter),
+    visibility 0s;
+}
+
+.shell-links {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.shell-links a {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-inline: var(--space-4);
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  border-radius: var(--radius-5);
+}
+.shell-links a[aria-current='page'] {
+  color: var(--color-text-primary);
+  font-weight: 600;
+  background: var(--color-surface-raised);
+}
+
+.shell-controls {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-4);
-  padding-block: var(--space-5, 1.5rem) var(--space-4);
+  align-items: center;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-hairline);
+}
+.shell-controls .scheme-toggle {
+  width: 100%;
+}
+.shell-controls .scheme-toggle-options {
+  display: flex;
+}
+.shell-controls .scheme-toggle-option {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.shell-controls .scheme-toggle-face {
+  gap: 4px;
+  padding-inline: 6px;
+}
+/* Inside the open dropdown the theme names show next to their icons. */
+.shell-controls .scheme-toggle-text {
+  position: static;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  clip: auto;
+  text-overflow: ellipsis;
+  font-size: var(--font-size-caption);
+}
+.shell-controls .auth-btn {
+  border-radius: var(--radius-5);
 }
 
-.shell-header-text {
-  min-width: 0;
-  flex: 1 1 16rem;
+/* Wide bar: links and controls sit inline in the island. */
+@container shellnav (min-width: 60rem) {
+  .shell-brand {
+    margin-inline-end: var(--space-3);
+  }
+  .shell-menu-btn {
+    display: none;
+  }
+  .shell-menu,
+  .shell-menu[data-open='true'] {
+    position: static;
+    flex: 1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: auto;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: none;
+  }
+  .shell-links {
+    flex-direction: row;
+  }
+  .shell-controls {
+    flex-wrap: nowrap;
+    gap: var(--space-2);
+    padding-top: 0;
+    border-top: 0;
+  }
+  .shell-controls .scheme-toggle {
+    width: auto;
+  }
+  .shell-controls .scheme-toggle-options {
+    display: inline-flex;
+  }
+  .shell-controls .scheme-toggle-option {
+    flex: none;
+  }
+  .shell-controls .scheme-toggle-face {
+    padding-inline: 0;
+  }
+  .shell-controls .scheme-toggle-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .shell-links a:hover {
+    color: var(--color-text-primary);
+    background: color-mix(in srgb, var(--color-surface-raised) 70%, transparent);
+  }
+  .shell-links a[aria-current='page']:hover {
+    background: var(--color-surface-raised);
+  }
+  .shell-brand:hover {
+    color: var(--color-text-primary);
+  }
+  .account-pill:hover {
+    background: var(--color-surface-raised);
+  }
+  .scheme-toggle-option:hover input:not(:checked) + .scheme-toggle-face {
+    color: var(--color-text-primary);
+  }
+}
+
+/* Account pill: initials avatar plus the display name. */
+.account-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  max-width: 100%;
+  padding: 0 var(--space-3) 0 8px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  text-decoration: none;
+  border-radius: var(--radius-5);
+}
+.account-avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.account-name {
+  max-width: 10rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Page intro: the single h1 and one line about the page. */
+.shell-intro {
+  padding: var(--space-6) 0 var(--space-5);
 }
 
 .shell-title {
   font-family: var(--font-display);
+  font-size: clamp(1.75rem, 1.35rem + 1.6vw, 2.5rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
   overflow-wrap: anywhere;
 }
 
 .shell-tagline {
+  max-width: 60ch;
   margin: var(--space-2) 0 0;
   color: var(--color-text-secondary);
 }
@@ -44,32 +349,23 @@
 .shell-main {
   flex: 1;
   min-width: 0;
-  padding-block: var(--space-4);
+  padding-bottom: var(--space-7);
 }
 
 .shell-main:focus {
   outline: none;
 }
 
-.shell-footer {
-  padding-block: var(--space-4);
-  color: var(--color-text-secondary);
-}
-
-.shell-footer p {
-  margin: 0;
-}
-
 .shell-skip {
   position: absolute;
   left: var(--space-2);
   top: 0;
-  z-index: 10;
+  z-index: var(--z-popover);
   padding: var(--space-2) var(--space-3);
   color: var(--color-text-primary);
   background: var(--color-surface-raised);
   border: 2px solid var(--color-border);
-  border-radius: var(--radius-2);
+  border-radius: var(--radius-3);
   transform: translateY(-200%);
 }
 
@@ -77,7 +373,7 @@
   transform: translateY(var(--space-2));
 }
 
-/* Color scheme toggle: segmented radio group with 44px targets (Req 13.7). */
+/* Color scheme toggle: a pill track of three 44px icon radios (Req 13.7). */
 .scheme-toggle {
   margin: 0;
   padding: 0;
@@ -86,16 +382,22 @@
 }
 
 .scheme-toggle-legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
   padding: 0;
-  margin-bottom: var(--space-1);
-  color: var(--color-text-secondary);
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
 }
 
 .scheme-toggle-options {
   display: inline-flex;
-  border: 2px solid var(--color-border);
-  border-radius: var(--radius-2);
-  overflow: hidden;
+  gap: 2px;
+  padding: 2px;
+  background: var(--color-surface-raised);
+  border-radius: var(--radius-5);
 }
 
 .scheme-toggle-option {
@@ -119,43 +421,57 @@
   justify-content: center;
   min-width: 2.75rem;
   min-height: 2.75rem;
-  padding: 0 var(--space-3);
-  background: var(--color-surface-raised);
-  color: var(--color-text-primary);
+  color: var(--color-text-secondary);
+  border-radius: var(--radius-5);
+}
+
+.scheme-toggle-face svg {
+  flex: none;
+}
+
+.scheme-toggle-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
 }
 
 .scheme-toggle-option input:checked + .scheme-toggle-face {
   background: var(--color-accent);
   color: var(--color-on-accent);
-  font-weight: 700;
 }
 
 .scheme-toggle-option input:focus-visible + .scheme-toggle-face {
-  outline: 3px solid var(--color-focus-ring);
-  outline-offset: -3px;
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
 }
 
 @media (min-width: 640px) {
-  .shell-header,
-  .shell-main,
-  .shell-footer {
-    padding-inline: var(--space-6, 2rem);
+  .shell {
+    --page-gutter: var(--space-5);
   }
 }
 
-.shell-home-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  color: var(--color-text-secondary);
-}
-.shell-home-link:hover {
-  color: var(--color-text-primary);
+@media (min-width: 1024px) {
+  .shell {
+    --page-gutter: var(--space-6);
+  }
 }
 
-.shell-header-end {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: var(--space-3);
+@media (prefers-reduced-motion: reduce) {
+  .shell-menu,
+  .shell-menu[data-open='true'] {
+    transform: none;
+  }
+  .shell-menu-btn:active {
+    transform: none;
+  }
+  .shell-menu-icon,
+  .shell-menu-icon::before,
+  .shell-menu-icon::after {
+    transition: none;
+  }
 }

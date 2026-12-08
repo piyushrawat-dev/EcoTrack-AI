@@ -1,81 +1,26 @@
-import { useId } from 'react';
+import { useEffect } from 'react';
 import type { DataStore } from '../../data/dataStore';
-import { REPORTING_PERIODS, type ReportingPeriod } from '../../domain';
-import { GuestModeNotice, SyncStatusIndicator } from '../../auth/AccountControls';
-import { useAppState } from '../../state';
-import { EntryForm } from '../EntryForm';
-import { CategoryBreakdownChart } from './CategoryBreakdownChart';
-import { ContributorList } from './ContributorList';
-import { ExportControl } from './ExportControl';
-import { FactorTableNotice } from './FactorTableNotice';
-import { FootprintHeadline } from './FootprintHeadline';
-import { RecommendationList } from './RecommendationList';
-import { DashboardSection } from './SectionBoundary';
-import { TrendChart } from './TrendChart';
+import { useAuth } from '../../auth/AuthContext';
+import { focusChat, takeFocusRequest } from '../shell/focusRequest';
+import { GuestDashboard } from './GuestDashboard';
+import { SignedInDashboard } from './SignedInDashboard';
 import './dashboard.css';
 
 export interface DashboardProps {
   store: DataStore;
 }
 
-const PERIOD_LABELS: Record<ReportingPeriod, string> = {
-  day: 'Day',
-  week: 'Week',
-  month: 'Month',
-  year: 'Year',
-};
-
-/** Assembles the Dashboard sections, each isolated by its own boundary (Req 14.4). */
+/**
+ * The dashboard at #/app. Guests get the period calculator; signed-in users get the daily usage log
+ * (plan 1.2). Each section is isolated by its own boundary (Req 14.4). When the navbar's "Ask EcoTrack"
+ * link was used on another page, the chat input is focused once the dashboard is on screen.
+ */
 export function Dashboard({ store }: DashboardProps) {
-  const { period, setPeriod } = useAppState();
-  const periodId = useId();
+  const { state } = useAuth();
 
-  return (
-    <div className="dashboard">
-      <GuestModeNotice />
-      <SyncStatusIndicator store={store} />
-      <div className="dashboard-toolbar">
-        <label htmlFor={periodId}>Reporting period</label>
-        <select
-          id={periodId}
-          className="dashboard-select"
-          value={period}
-          onChange={(e) => setPeriod(e.target.value as ReportingPeriod)}
-        >
-          {REPORTING_PERIODS.map((p) => (
-            <option key={p} value={p}>
-              {PERIOD_LABELS[p]}
-            </option>
-          ))}
-        </select>
-      </div>
+  useEffect(() => {
+    if (takeFocusRequest() === 'chat') focusChat();
+  }, []);
 
-      <DashboardSection title="footprint">
-        <FootprintHeadline />
-      </DashboardSection>
-      <DashboardSection title="category breakdown">
-        <CategoryBreakdownChart />
-      </DashboardSection>
-      <DashboardSection title="trend">
-        <TrendChart />
-      </DashboardSection>
-      <DashboardSection title="top contributors">
-        <ContributorList />
-      </DashboardSection>
-      <DashboardSection title="recommendations">
-        <RecommendationList />
-      </DashboardSection>
-      <section id="entry-form" aria-label="Add activity" tabIndex={-1}>
-        <EntryForm store={store} />
-      </section>
-      <DashboardSection title="export and data">
-        <ExportControl store={store} />
-      </DashboardSection>
-      <DashboardSection title="emission factors">
-        <FactorTableNotice />
-      </DashboardSection>
-    </div>
-  );
+  return state.mode === 'signedIn' ? <SignedInDashboard store={store} /> : <GuestDashboard store={store} />;
 }
-
-

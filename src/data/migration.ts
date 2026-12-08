@@ -1,3 +1,4 @@
+import { localDateKey } from '../domain/dateKey';
 import type { ActivityEntry } from '../domain/types';
 import type { DataStore, UserSettings } from './dataStore';
 import type { RemoteDataStore } from './remoteStore';
@@ -59,7 +60,8 @@ export async function runLocalDataMigration(
   for (const entry of plan.entries) {
     try {
       const id = await uuidV5(`${accountId}:${entry.id}`);
-      await remoteStore.saveEntry({ ...entry, id });
+      // The daily log dates every entry; a guest entry is dated by the local day it was created.
+      await remoteStore.saveEntry({ ...entry, id, usageDate: entry.usageDate ?? localDateKey(entry.createdAt) });
       migratedCount += 1;
     } catch (e) {
       errors.push(`${entry.id}: ${e instanceof Error ? e.message : String(e)}`);
@@ -83,7 +85,8 @@ export async function runLocalDataMigration(
     const pending = syncable.getStatus().pending;
     if (errors.length === 0 && pending > 0) errors.push(`sync: ${pending} write(s) not yet confirmed by the server`);
   }
-  if (errors.length === 0 && localStore) await localStore.deleteAllData();
+  // Only the guest entries go; the guest settings stay on this device.
+  if (errors.length === 0 && localStore) await localStore.clearEntries();
   return { migratedCount, errors };
 }
 

@@ -112,21 +112,3 @@ export function categoryBreakdownTable(points: CategoryBreakdownPoint[]): TableD
     rows: points.map((p) => [p.label, formatKg(p.kgCo2e), formatPercent(p.percent)]),
   };
 }
-
-export function trendTable(points: TrendPoint[]): TableData {
-  return {
-    caption: 'Footprint by Reporting_Period interval',
-    headers: [
-      'Interval',
-      'Total kg CO2e',
-      'Share of year',
-      ...CATEGORIES.map((c) => `${CATEGORY_META[c].label} kg CO2e`),
-    ],
-    rows: points.map((p) => [
-      p.label,
-      formatKg(p.kgCo2e),
-      formatPercent(p.percentOfYear),
-      ...CATEGORIES.map((c) => formatKg(p.categories[c])),
-    ]),
-  };
-}

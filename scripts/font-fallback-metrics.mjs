@@ -26,6 +26,5 @@ function overrides(webKey, fallbackKey) {
   };
 }
 
-console.log(overrides('fraunces', 'timesNewRoman'));
-console.log(overrides('fraunces', 'georgia'));
+console.log(overrides('geist', 'arial'));
 console.log(overrides('iBMPlexSans', 'arial'));

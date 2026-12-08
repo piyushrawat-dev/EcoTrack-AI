@@ -1,12 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
-import { GLOBAL_AVERAGE_REFERENCE, normalizePeriod } from '../../domain';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { normalizePeriod } from '../../domain';
 import { duration, easingPoints } from '../../design-system/tokens';
 import { useReducedMotion } from '../../design-system/motion';
 import { useAppState } from '../../state';
+import { PlusIcon } from '../icons';
+import { buildTrendData, formatKg } from './chartData';
+import { focusEntryForm } from './focusEntryForm';
+import { GlobalComparison } from './GlobalComparison';
+import { PeriodSwitch } from './PeriodSwitch';
 import './footprintHeadline.css';
-
-/** Target of the empty-state link; the Entry_Form container should carry this id. */
-export const ENTRY_FORM_ANCHOR = '#entry-form';
 
 const PERIOD_LABEL = { day: 'day', week: 'week', month: 'month', year: 'year' } as const;
 
@@ -66,53 +68,81 @@ export function useCountUp(target: number, reduced: boolean): number {
 }
 
 const fmt = (n: number, digits: number) =>
-  n.toLocaleString(undefined, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  n.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 
+/**
+ * The guest calculator's Total card (Req 3.1, 3.5, 3.6): the period switch, the total for the period
+ * (counting up on first load, Req 11.1), the same usage over the other periods, the yearly figure and
+ * the global comparison. Without entries it shows 0.0 kg CO2e and a button to the form.
+ */
 export function FootprintHeadline() {
-  const { footprint, entries } = useAppState();
+  const { footprint, entries, period, setPeriod } = useAppState();
   const reduced = useReducedMotion();
+  const titleId = useId();
   const total = footprint.totalKgCo2e;
-  const shown = useCountUp(total, reduced);
-  const period = PERIOD_LABEL[footprint.reportingPeriod];
+  // Starts at 0 so the first total counts up over 1.2 s; under reduced motion it shows at once.
+  const [target, setTarget] = useState(() => (reduced ? total : 0));
+  useEffect(() => {
+    setTarget(total);
+  }, [total]);
+  const shown = useCountUp(target, reduced);
+  const word = PERIOD_LABEL[footprint.reportingPeriod];
+  const trend = useMemo(() => buildTrendData(entries), [entries]);
 
   if (entries.length === 0) {
     return (
-      <section className="fh fh--empty" aria-labelledby="fh-title">
-        <h2 className="fh-label" id="fh-title">
-          Your carbon footprint
-        </h2>
-        <p className="fh-empty-text">No activities yet. Add your first activity to see your footprint.</p>
-        <a className="fh-cta" href={ENTRY_FORM_ANCHOR}>
-          Add an activity
-        </a>
-        <p className="fh-status" role="status" aria-live="polite" />
-      </section>
+      <div className="dash-hero">
+        <section className="dash-card fh fh--empty" aria-labelledby={titleId}>
+          <h2 className="dash-title" id={titleId}>
+            Total per {word}
+          </h2>
+          <p className="fh-total">
+            <span className="fh-number">0.0</span>
+            <span className="fh-unit">kg CO2e</span>
+          </p>
+          <p className="dash-text fh-empty-text">
+            Nothing added yet. Add your usage to see your footprint, what drives it and ways to cut it.
+          </p>
+          <button type="button" className="dash-button" onClick={focusEntryForm}>
+            <PlusIcon size={18} weight="regular" aria-hidden="true" focusable="false" />
+            Add your first activity
+          </button>
+        </section>
+      </div>
     );
   }
 
-  const annualTonnes = normalizePeriod(total, footprint.reportingPeriod, 'year') / 1000;
-  const ref = GLOBAL_AVERAGE_REFERENCE;
+  const annualKg = normalizePeriod(total, footprint.reportingPeriod, 'year');
+  const others = trend.filter((p) => p.period !== footprint.reportingPeriod);
 
   return (
-    <section className="fh" aria-labelledby="fh-title">
-      <h2 className="fh-label" id="fh-title">
-        Your carbon footprint per {period}
-      </h2>
-      <p className="fh-total" aria-hidden="true">
-        <span className="fh-number">{fmt(shown, 1)}</span>
-        <span className="fh-unit">kg CO2e</span>
-      </p>
-      {/* Announces only the settled value, not each animation frame. */}
-      <p className="fh-status" role="status" aria-live="polite" aria-atomic="true">
-        Your footprint is {fmt(total, 1)} kilograms of CO2e per {period}.
-      </p>
-      <p className="fh-annual">
-        About <strong>{fmt(annualTonnes, 2)} tonnes CO2e</strong> per year.
-      </p>
-      <p className="fh-reference">
-        Global average: {fmt(ref.tonnesCo2ePerYear, 1)} tonnes CO2e per person per year ({ref.year}). Source:{' '}
-        {ref.source}.
-      </p>
-    </section>
+    <div className="dash-hero">
+      <section className="dash-card fh" aria-labelledby={titleId}>
+        <PeriodSwitch value={period} onChange={setPeriod} />
+        <h2 className="dash-title fh-title" id={titleId}>
+          Total per {word}
+        </h2>
+        <p className="fh-total" aria-hidden="true">
+          <span className="fh-number">{fmt(shown, 1)}</span>
+          <span className="fh-unit">kg CO2e</span>
+        </p>
+        {/* Announces only the settled value, not each animation frame. */}
+        <p className="fh-status sr-only" role="status" aria-live="polite" aria-atomic="true">
+          Your footprint is {fmt(total, 1)} kilograms of CO2e per {word}.
+        </p>
+        <ul className="fh-equivalents" aria-label="The same usage over other periods">
+          {others.map((p) => (
+            <li key={p.period} className="fh-eq">
+              <span className="fh-eq-label">Per {PERIOD_LABEL[p.period]}</span>
+              <span className="fh-eq-value">{formatKg(p.kgCo2e)} kg</span>
+            </li>
+          ))}
+        </ul>
+        <p className="fh-annual">
+          About <strong>{fmt(annualKg / 1000, 2)} t CO2e</strong> a year
+        </p>
+        <GlobalComparison kgCo2e={annualKg} basis="year" />
+      </section>
+    </div>
   );
 }

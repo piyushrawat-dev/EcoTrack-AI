@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MemoryBackend } from './backends';
 import { createDataStore, type DataStore } from './dataStore';
-import { createRemoteStore, type RemoteDb } from './remoteStore';
+import { createRemoteStore, type EntryRow, type RemoteDb } from './remoteStore';
 import { createMemoryKeyValueStorage, createSyncQueue } from './syncQueue';
 import { declineMigration, isMigrationDeclined, planMigration, runLocalDataMigration, uuidV5 } from './migration';
 import type { ActivityEntry } from '../domain/types';
@@ -74,6 +74,37 @@ describe('local data migration', () => {
     expect(await uuidV5('acc-1:a')).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
   });
 
+  it('dates each entry by its local creation day and keeps the guest settings on the device', async () => {
+    const local = createDataStore(new MemoryBackend());
+    const lateEvening = new Date(2025, 0, 31, 23, 30).toISOString(); // local time, whatever the zone
+    await local.saveEntry({ ...entry('a'), createdAt: lateEvening, updatedAt: lateEvening });
+    await local.saveEntry({ ...entry('b'), usageDate: '2025-01-15' });
+    const settings = { ...(await local.getSettings()), colorScheme: 'dark' as const, reportingPeriod: 'year' as const };
+    await local.saveSettings(settings);
+
+    const rows = new Map<string, EntryRow>();
+    const db: RemoteDb = {
+      fetchEntries: async () => [...rows.values()],
+      fetchEntry: async (id) => rows.get(id) ?? null,
+      upsertEntry: async (r) => void rows.set(r.id, r),
+      deleteEntry: async (id) => void rows.delete(id),
+      deleteAllEntries: async () => rows.clear(),
+      fetchSettings: async () => null,
+      upsertSettings: async () => undefined,
+      upsertSnapshot: async () => undefined,
+      fetchSnapshots: async () => [],
+      deleteAllSnapshots: async () => undefined,
+    };
+    const remote = createRemoteStore(db, 'acc-1', createDataStore(new MemoryBackend()), createSyncQueue('acc-1', createMemoryKeyValueStorage()), { isOnline: () => true });
+    const result = await runLocalDataMigration((await planMigration(local))!, 'acc-1', remote, local);
+
+    expect(result).toEqual({ migratedCount: 2, errors: [] });
+    expect(rows.get(await uuidV5('acc-1:a'))?.usage_date).toBe('2025-01-31');
+    expect(rows.get(await uuidV5('acc-1:b'))?.usage_date).toBe('2025-01-15');
+    expect(await local.getEntries()).toEqual([]);
+    expect(await local.getSettings()).toEqual(settings);
+  });
+
   it('declining changes nothing and is remembered', async () => {
     const local = await seeded(['a']);
     const mem = new Map<string, string>();
@@ -103,6 +134,11 @@ describe('local data migration', () => {
         if (reject) throw new Error('rls');
         savedSettings = r;
       },
+      upsertSnapshot: async () => {
+        if (reject) throw new Error('rls');
+      },
+      fetchSnapshots: async () => [],
+      deleteAllSnapshots: async () => undefined,
     };
     const remote = createRemoteStore(db, 'acc-1', createDataStore(new MemoryBackend()), createSyncQueue('acc-1', createMemoryKeyValueStorage()), { isOnline: () => true });
     const plan = (await planMigration(local))!;
