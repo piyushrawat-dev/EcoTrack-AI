@@ -18,21 +18,11 @@ const SUGGESTIONS_WITHOUT_DATA = [
   'What are easy ways to cut household emissions?',
 ];
 
-export interface AskEcoTrackProps {
-  /**
-   * 'floating' (default): a launcher button that opens a panel. 'inline': a dashboard section
-   * (#ask-ecotrack) that is always open, with no launcher, close button or dialog role, and no
-   * focus on mount.
-   */
-  variant?: 'floating' | 'inline';
-}
-
 /**
  * "Ask EcoTrack": a Q&A assistant backed by Amazon Bedrock through /api/qna.
  * With app state available it sends the user's aggregated footprint summary for personalised answers.
  */
-export function AskEcoTrack({ variant = 'floating' }: AskEcoTrackProps = {}) {
-  const inline = variant === 'inline';
+export function AskEcoTrack() {
   const titleId = useId();
   const inputId = useId();
   const app = useOptionalAppState();
@@ -100,7 +90,6 @@ export function AskEcoTrack({ variant = 'floating' }: AskEcoTrackProps = {}) {
 
   const errorKind = error ? chatErrorKind(error) : null;
 
-  // The panel content is the same in both variants; only the floating one has a close button.
   const content = (
     <>
       <header className="aet-header">
@@ -110,13 +99,11 @@ export function AskEcoTrack({ variant = 'floating' }: AskEcoTrackProps = {}) {
           </h2>
           <p className="aet-sub">Your footprint, this site, and ecology</p>
         </div>
-        {!inline && (
-          <button type="button" className="aet-icon-btn" onClick={close} aria-label="Close Ask EcoTrack">
-            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-              <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-            </svg>
-          </button>
-        )}
+        <button type="button" className="aet-icon-btn" onClick={close} aria-label="Close Ask EcoTrack">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+        </button>
       </header>
 
       <div className="aet-log" ref={logRef} aria-live="polite" aria-busy={busy}>
@@ -192,16 +179,6 @@ export function AskEcoTrack({ variant = 'floating' }: AskEcoTrackProps = {}) {
     </>
   );
 
-  if (inline) {
-    return (
-      <div className="aet aet--inline" id="ask-ecotrack">
-        <section className="aet-panel" aria-labelledby={titleId}>
-          {content}
-        </section>
-      </div>
-    );
-  }
-
   return (
     <div className="aet">
       <AnimatePresence>
@@ -229,9 +206,10 @@ export function AskEcoTrack({ variant = 'floating' }: AskEcoTrackProps = {}) {
         ref={launcherRef}
         className="aet-launcher"
         aria-expanded={open}
+        aria-label={open ? 'Close chat' : 'Ask EcoTrack'}
         onClick={() => (open ? close() : setOpen(true))}
       >
-        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+        <svg className="aet-launcher-icon aet-launcher-icon--chat" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
           <path
             d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z"
             fill="none"
@@ -240,7 +218,9 @@ export function AskEcoTrack({ variant = 'floating' }: AskEcoTrackProps = {}) {
             strokeLinejoin="round"
           />
         </svg>
-        <span>{open ? 'Close' : 'Ask EcoTrack'}</span>
+        <svg className="aet-launcher-icon aet-launcher-icon--close" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        </svg>
       </button>
     </div>
   );

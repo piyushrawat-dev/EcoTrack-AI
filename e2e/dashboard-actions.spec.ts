@@ -46,7 +46,9 @@ test('cancel keeps the entries and confirm clears them', async ({ page }) => {
 
 test('Ask EcoTrack sends the question to /api/qna and shows the mocked answer', async ({ page }) => {
   await page.goto('/#/app');
-  const chat = page.locator('#ask-ecotrack');
+  await expect(page.locator('#ask-ecotrack')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Ask EcoTrack' }).click();
+  const chat = page.locator('.aet-panel');
   await expect(chat).toBeVisible();
   const request = page.waitForRequest('**/api/qna');
   await chat.locator('textarea').fill('What is CO2e?');

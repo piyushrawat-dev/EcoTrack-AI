@@ -7,6 +7,7 @@ import { PasswordResetRequestScreen } from './auth/screens/PasswordResetRequestS
 import { PasswordUpdateScreen } from './auth/screens/PasswordUpdateScreen';
 import { SignInScreen } from './auth/screens/SignInScreen';
 import { SignUpScreen } from './auth/screens/SignUpScreen';
+import { AskEcoTrack } from './components/assistant/AskEcoTrack';
 import { Dashboard } from './components/dashboard/Dashboard';
 import { AppShell } from './components/shell/AppShell';
 import { ColorSchemeToggle } from './components/shell/ColorSchemeToggle';
@@ -120,7 +121,12 @@ function AppContent() {
   if (!store || (state.mode === 'restoring' && route !== 'home')) {
     // The home page does not need storage, so a storage failure must not block it.
     if (route === 'home') {
-      return <Home authControls={authControls} />;
+      return (
+        <>
+          <Home authControls={authControls} />
+          <AskEcoTrack />
+        </>
+      );
     }
     return (
       <AppShell>
@@ -168,6 +174,8 @@ function AppContent() {
           )}
         </AppShell>
       )}
+      {/* One floating chat for the home page, the dashboard and the account page; not on the auth screens. */}
+      <AskEcoTrack />
       {plan && remoteStore && (
         <MigrationPrompt
           count={plan.entries.length}

@@ -193,12 +193,6 @@ describe('Guest dashboard', () => {
     const legend = el.querySelector('fieldset.ps legend');
     expect(legend?.textContent).toMatch(/show totals per/i);
   });
-  it('renders the inline chat section #ask-ecotrack', async () => {
-    const el = await mountGuest();
-    const chat = el.querySelector('#ask-ecotrack');
-    expect(chat).not.toBeNull();
-  });
-
   it('shows exactly one "Remove my usage data" button', async () => {
     await mountGuest();
     // DataControls renders nothing without entries.
@@ -237,48 +231,109 @@ describe('Guest dashboard', () => {
     expect(buttons).toHaveLength(1);
   });
 
-  it('renders no floating launcher button', async () => {
+});
+
+/** A guest store with one saved entry, mounted in a fresh host. */
+async function mountGuestWithUsage() {
+  const store = createDataStore(new MemoryBackend());
+  await store.saveEntry({
+    id: 'e-recs',
+    category: 'electricity',
+    reportingPeriod: 'day',
+    quantity: 10,
+    unit: 'kWh',
+    details: { sourceType: 'grid' },
+    createdAt: '2025-01-01T00:00:00.000Z',
+    updatedAt: '2025-01-01T00:00:00.000Z',
+  });
+  return mount(
+    <AuthProvider service={makeAuthService(GUEST_STATE)}>
+      <AppStateProvider store={store} basis="period">
+        <Dashboard store={store} />
+      </AppStateProvider>
+    </AuthProvider>,
+  );
+}
+
+const recsSection = (el: HTMLElement) =>
+  [...el.querySelectorAll('section')].find((s) => s.querySelector('h2')?.textContent?.trim() === 'AI recommendations');
+
+const FOLLOWING = Node.DOCUMENT_POSITION_FOLLOWING;
+
+describe('Dashboard chat and recommendations', () => {
+  it('guest: has no inline chat section', async () => {
     const el = await mountGuest();
-    // The floating launcher has the class "aet-launcher".
-    expect(el.querySelector('.aet-launcher')).toBeNull();
+    expect(el.querySelector('#ask-ecotrack')).toBeNull();
+    expect(el.querySelector('.aet')).toBeNull();
+    expect(el.querySelector('textarea')).toBeNull();
+    expect([...el.querySelectorAll('h2')].some((h) => h.textContent?.trim() === 'Ask EcoTrack')).toBe(false);
   });
 
-  it('the chat section sends a question to /api/qna and renders the mocked answer', async () => {
+  it('signed in: has no inline chat section', async () => {
+    const { p } = mountSignedIn();
+    const el = await p;
+    expect(el.querySelector('#ask-ecotrack')).toBeNull();
+    expect(el.querySelector('.aet')).toBeNull();
+    expect(el.querySelector('textarea')).toBeNull();
+  });
+
+  it('guest: the recommendations section follows the usage form and the footprint result in DOM order', async () => {
+    const el = await mountGuestWithUsage();
+    const recs = recsSection(el)!;
+    const form = el.querySelector('#entry-form')!;
+    const result = [...el.querySelectorAll('section')].find((s) => s.classList.contains('fh'))!;
+    expect(recs).toBeDefined();
+    expect(form).not.toBeNull();
+    expect(result).toBeDefined();
+    const follows = FOLLOWING;
+    expect(form.compareDocumentPosition(recs) & follows).toBeTruthy();
+    expect(result.compareDocumentPosition(recs) & follows).toBeTruthy();
+  });
+
+  it('signed in: the recommendations section follows "Add to today" and today\'s result in DOM order', async () => {
+    const { p } = mountSignedIn();
+    const el = await p;
+    const recs = recsSection(el)!;
+    const form = el.querySelector('#entry-form')!;
+    const today = [...el.querySelectorAll('h2')].find((h) => h.textContent?.trim() === 'Today')!;
+    expect(recs).toBeDefined();
+    expect(form.compareDocumentPosition(recs) & FOLLOWING).toBeTruthy();
+    expect(today.compareDocumentPosition(recs) & FOLLOWING).toBeTruthy();
+  });
+
+  it('guest: with no usage the section is a prompt to add usage, with no recommendation cards', async () => {
     const el = await mountGuest();
-    const chat = el.querySelector('#ask-ecotrack');
-    expect(chat).not.toBeNull();
+    const recs = recsSection(el)!;
+    expect(recs).toBeDefined();
+    expect(recs.textContent).toMatch(/add your usage/i);
+    expect(recs.querySelectorAll('.rl-card')).toHaveLength(0);
+    expect(recs.querySelector('.rl-list')).toBeNull();
+    expect(recs.querySelector('.rl-skeleton')).toBeNull();
+    expect([...recs.querySelectorAll('button')].map((b) => b.textContent?.trim())).toEqual(['Add usage']);
+  });
 
-    const textarea = chat!.querySelector('textarea');
-    expect(textarea).not.toBeNull();
+  it('signed in: with no usage the section is a prompt to add usage', async () => {
+    const { p } = mountSignedIn();
+    const el = await p;
+    const recs = recsSection(el)!;
+    expect(recs.textContent).toMatch(/add your usage/i);
+    expect(recs.querySelectorAll('.rl-card')).toHaveLength(0);
+  });
 
-    // Type a question.
+  it('guest: with usage the section shows recommendation cards with Adopt and Dismiss', async () => {
+    const el = await mountGuestWithUsage();
+    // The AI request is debounced (600 ms); /api/recommendations answers 503, so rule-based cards follow.
     await act(async () => {
-      const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!;
-      setter.call(textarea!, 'What is CO2e?');
-      textarea!.dispatchEvent(new Event('input', { bubbles: true }));
+      await new Promise((r) => setTimeout(r, 800));
     });
-
-    // Submit by clicking Send.
-    const sendBtn = chat!.querySelector<HTMLButtonElement>('button[type="submit"]');
-    expect(sendBtn).not.toBeNull();
-    await act(async () => { sendBtn!.click(); });
     await settle();
-
-    // Should have called /api/qna.
-    const fetchMock = globalThis.fetch as ReturnType<typeof vi.fn>;
-    const qnaCalls = fetchMock.mock.calls.filter(([url]: unknown[]) =>
-      typeof url === 'string' && url.includes('/api/qna'),
-    );
-    expect(qnaCalls.length).toBeGreaterThan(0);
-
-    // The request body must have a messages array.
-    const body = JSON.parse(qnaCalls[0]![1]!.body as string) as { messages: unknown };
-    expect(Array.isArray(body.messages)).toBe(true);
-
-    // The mocked answer should appear.
-    await settle();
-    const answer = chat!.querySelector('.aet-msg--assistant');
-    expect(answer?.textContent).toContain('Mocked AI answer.');
+    expect(el.querySelector('.rl-skeleton')).toBeNull();
+    const recs = recsSection(el)!;
+    expect(recs.textContent).not.toMatch(/add your usage/i);
+    expect(recs.querySelectorAll('.rl-card').length).toBeGreaterThan(0);
+    const labels = [...recs.querySelectorAll('button')].map((b) => b.textContent ?? '');
+    expect(labels.some((l) => l.startsWith('Adopt'))).toBe(true);
+    expect(labels.some((l) => l.startsWith('Dismiss'))).toBe(true);
   });
 });
 

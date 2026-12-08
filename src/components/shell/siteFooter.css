@@ -6,7 +6,8 @@
   background: transparent;
   border-top: 1px solid var(--color-hairline);
   font-size: var(--font-size-caption);
-  padding: var(--space-5) 0 var(--space-6);
+  /* Clearance below the content for the floating chat icon (56px + its 24px offset), so it never covers the footer links. */
+  padding: var(--space-5) 0 calc(var(--space-6) + 5rem);
 }
 /* Same width as the app shell container; the fallbacks cover the home page, which has no .shell. */
 .sf-row {

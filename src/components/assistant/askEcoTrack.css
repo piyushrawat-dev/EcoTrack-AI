@@ -1,10 +1,10 @@
-/* Ask EcoTrack floating assistant; values come from design-system tokens. */
+/* Ask EcoTrack floating assistant (icon launcher plus panel); values come from design-system tokens. */
 
 .aet {
   position: fixed;
-  right: var(--space-5);
-  bottom: var(--space-5);
-  z-index: 50;
+  right: max(var(--space-5), env(safe-area-inset-right));
+  bottom: max(var(--space-5), env(safe-area-inset-bottom));
+  z-index: var(--z-popover, 50);
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -13,29 +13,54 @@
   font-family: var(--font-text);
 }
 
+/* Launcher: a 56px round icon button. The panel opens above it and grows from its corner. */
 .aet-launcher {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: 48px;
-  padding: var(--space-2) var(--space-5);
-  font: inherit;
-  font-weight: 600;
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 3.5rem;
+  height: 3.5rem;
+  padding: 0;
   color: var(--color-on-accent);
   background: var(--color-accent);
   border: 2px solid var(--color-accent);
-  border-radius: var(--radius-5);
+  border-radius: 50%;
   box-shadow: var(--elevation-2);
   cursor: pointer;
-  transition: transform var(--duration-fast) var(--easing-standard);
-}
-
-.aet-launcher:hover {
-  transform: translateY(-1px);
+  transition: transform var(--duration-fast) var(--easing-enter);
 }
 
 .aet-launcher:active {
-  transform: scale(0.97);
+  transform: scale(0.95);
+}
+
+.aet-launcher-icon {
+  grid-area: 1 / 1;
+  transition:
+    opacity 160ms var(--easing-enter),
+    transform 160ms var(--easing-enter);
+}
+
+.aet-launcher-icon--close,
+.aet-launcher[aria-expanded='true'] .aet-launcher-icon--chat {
+  opacity: 0;
+  transform: scale(0.6);
+}
+
+.aet-launcher[aria-expanded='true'] .aet-launcher-icon--close {
+  opacity: 1;
+  transform: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .aet-launcher:hover {
+    transform: translateY(-2px);
+  }
+
+  .aet-launcher:active {
+    transform: scale(0.95);
+  }
 }
 
 .aet-panel {
@@ -274,60 +299,25 @@
 
 @media (max-width: 480px) {
   .aet {
-    right: var(--space-3);
-    bottom: var(--space-3);
-  }
-}
-
-/* Inline variant: a dashboard section (#ask-ecotrack), always open and in the page flow. */
-.aet--inline {
-  position: static;
-  right: auto;
-  bottom: auto;
-  z-index: auto;
-  display: block;
-  width: 100%;
-}
-
-.aet--inline .aet-panel {
-  width: 100%;
-  height: min(34rem, 80dvh);
-  border-color: var(--color-hairline);
-  border-radius: var(--radius-4);
-  box-shadow: var(--elevation-1);
-}
-
-.aet--inline .aet-header {
-  background: var(--color-surface);
-  border-bottom-color: var(--color-hairline);
-}
-
-.aet--inline .aet-title {
-  font-size: 1.25rem;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-}
-
-.aet--inline .aet-form {
-  border-top-color: var(--color-hairline);
-}
-
-.aet--inline .aet-input,
-.aet--inline .aet-send,
-.aet--inline .aet-chip {
-  border-radius: var(--radius-3);
-}
-
-@media (min-width: 1024px) {
-  .aet--inline .aet-panel {
-    height: min(40rem, calc(100dvh - 2 * var(--space-4)));
+    right: max(var(--space-3), env(safe-area-inset-right));
+    bottom: max(var(--space-3), env(safe-area-inset-bottom));
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .aet-launcher,
-  .aet-typing span[aria-hidden] {
+  .aet-launcher:hover,
+  .aet-launcher:active {
+    transform: none;
     transition: none;
+  }
+
+  .aet-launcher-icon {
+    transform: none;
+    transition: opacity 120ms linear;
+  }
+
+  .aet-typing span[aria-hidden] {
     animation: none;
   }
 }

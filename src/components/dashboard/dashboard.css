@@ -1,9 +1,9 @@
 /* Dashboard layout (both modes), shared cards, notices and section states. Values come from design-system tokens. */
 
 /*
- * One grid. DOM order is the reading order on narrow screens: the rail is display: contents, so the
- * form and the chat follow the first card. From 1024px the rail becomes the second column and spans
- * every row (including a final 1fr row), so a tall rail never stretches the main cards.
+ * The page is one column of sections in reading order: notices, the lead (result and the usage form),
+ * ways to cut it, then the history cards. From 1024px the lead puts the result and the form side by
+ * side, both cards filling the row, and "what drives it" spans the full width under them.
  */
 .dash {
   display: grid;
@@ -12,13 +12,18 @@
   color: var(--color-text-primary);
 }
 
-.dash > *,
-.dash-rail > * {
+.dash > * {
   min-width: 0;
 }
 
-.dash-rail {
-  display: contents;
+.dash-lead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+}
+
+.dash-lead > * {
+  min-width: 0;
 }
 
 .dash-notices:empty,
@@ -28,30 +33,54 @@
 
 @media (min-width: 1024px) {
   .dash {
-    grid-template-columns: minmax(0, 1fr) clamp(20rem, 32%, 24rem);
-    grid-template-rows: repeat(8, auto) 1fr;
-    column-gap: var(--space-6);
-    row-gap: 0;
-    align-items: start;
-  }
-
-  .dash > :not(.dash-rail) {
-    grid-column: 1;
-    margin-block-end: var(--space-6);
-  }
-
-  .dash-rail {
-    display: flex;
-    flex-direction: column;
     gap: var(--space-6);
-    grid-column: 2;
-    grid-row: 1 / -1;
-    align-self: stretch;
   }
 
-  .dash-rail > .aet--inline {
-    position: sticky;
-    top: var(--space-4);
+  .dash-lead {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-areas:
+      'result form'
+      'drivers drivers';
+    gap: var(--space-6);
+  }
+
+  .dash-lead--solo {
+    grid-template-areas: 'result form';
+  }
+
+  .dash-result {
+    grid-area: result;
+  }
+
+  .dash-form {
+    grid-area: form;
+  }
+
+  .dash-drivers {
+    grid-area: drivers;
+  }
+
+  /* Both cards fill their cell, so the shorter one does not end above the other. */
+  .dash-form,
+  .dash-form > .ef {
+    height: 100%;
+  }
+
+  .dash-form > .ef {
+    align-content: start;
+  }
+
+  /* Signed-in: the Today card is the taller one, so the form keeps its natural height. */
+  .dash-lead--solo .dash-form,
+  .dash-lead--solo .dash-form > .ef {
+    height: auto;
+    align-self: start;
+  }
+
+  .dash-result > .dsb,
+  .dash-result .dash-hero,
+  .dash-result .dash-hero > .dash-card {
+    height: 100%;
   }
 }
 
