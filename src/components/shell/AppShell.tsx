@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { APP_HREF, HOME_HREF, useRoute } from '../../home/useRoute';
-import { focusChat, requestFocus } from './focusRequest';
 import { SiteFooter } from './SiteFooter';
 import './appShell.css';
 
@@ -58,17 +57,6 @@ export function AppShell({
     };
   }, [open]);
 
-  // Ask EcoTrack: on the dashboard, focus the chat in place; elsewhere, ask the dashboard to.
-  const askEcoTrack = (e: MouseEvent<HTMLAnchorElement>) => {
-    setOpen(false);
-    if (route === 'app') {
-      e.preventDefault();
-      focusChat();
-    } else {
-      requestFocus('chat');
-    }
-  };
-
   return (
     <div className="shell">
       <a className="shell-skip" href="#main-content">
@@ -98,9 +86,6 @@ export function AppShell({
               </a>
               <a href={APP_HREF} aria-current={route === 'app' ? 'page' : undefined} onClick={closeMenu}>
                 Dashboard
-              </a>
-              <a href={APP_HREF} onClick={askEcoTrack}>
-                Ask EcoTrack
               </a>
             </nav>
             <div className="shell-controls">

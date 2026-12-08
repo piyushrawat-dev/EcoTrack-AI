@@ -3,6 +3,7 @@
 .rl {
   container-type: inline-size;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
   color: var(--color-text-primary);
 }
@@ -13,6 +14,7 @@
 }
 
 .rl-projection {
+  max-width: none; /* global p/li reading-measure cap would halve it in the wide section */
   margin: 0;
   padding: var(--space-3) var(--space-4);
   background: var(--color-surface-raised);
@@ -58,6 +60,7 @@
 
 .rl-list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
   margin: 0;
   padding: 0;
@@ -65,6 +68,7 @@
 }
 
 .rl-card {
+  max-width: none;
   --rl-cat: var(--color-accent);
   display: grid;
   gap: var(--space-2);

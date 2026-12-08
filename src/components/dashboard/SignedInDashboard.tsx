@@ -2,8 +2,6 @@ import { useEffect, useState } from 'react';
 import type { DataStore } from '../../data/dataStore';
 import { SyncStatusIndicator } from '../../auth/AccountControls';
 import { todayKey } from '../../domain';
-import { useAppState } from '../../state';
-import { AskEcoTrack } from '../assistant/AskEcoTrack';
 import { EntryForm } from '../EntryForm';
 import { DataControls } from './DataControls';
 import { EntryUndoProvider } from './entryUndo';
@@ -31,12 +29,11 @@ function useTodayKey(): string {
 }
 
 /**
- * The signed-in daily log ("Your footprint"): today's footprint, Add to today, ways to cut it, the
- * total so far with projections and history, and the data action, with Ask EcoTrack beside the form.
+ * The signed-in daily log ("Your footprint"): today's footprint and Add to today (side by side from
+ * 1024px), the AI recommendations, the total so far with projections and history, and the data action.
  * There is no period selector: every entry is saved for today as a day entry.
  */
 export function SignedInDashboard({ store }: SignedInDashboardProps) {
-  const { entries } = useAppState();
   const today = useTodayKey();
 
   return (
@@ -47,23 +44,21 @@ export function SignedInDashboard({ store }: SignedInDashboardProps) {
           <FactorTableNotice />
         </div>
 
-        <DashboardSection title="today">
-          <TodayCard today={today} store={store} />
-        </DashboardSection>
+        <div className="dash-lead dash-lead--solo">
+          <div className="dash-result">
+            <DashboardSection title="today">
+              <TodayCard today={today} store={store} />
+            </DashboardSection>
+          </div>
 
-        <div className="dash-rail">
           <div id="entry-form" className="dash-form">
             <EntryForm store={store} heading="Add to today" fixedPeriod="day" usageDate={today} />
           </div>
-          <AskEcoTrack variant="inline" />
         </div>
 
-        {entries.length > 0 && (
-          <DashboardSection title="ways to cut it">
-            <RecommendationList variant="daily" />
-          </DashboardSection>
-        )}
-
+        <DashboardSection title="AI recommendations">
+          <RecommendationList variant="daily" />
+        </DashboardSection>
         <DashboardSection title="your total so far">
           <UsageTotals today={today} store={store} />
         </DashboardSection>

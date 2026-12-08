@@ -1,15 +1,8 @@
 // @vitest-environment jsdom
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { AppShell } from './AppShell';
-import { focusChat, requestFocus } from './focusRequest';
-
-vi.mock('./focusRequest', () => ({
-  requestFocus: vi.fn(),
-  takeFocusRequest: vi.fn(() => null),
-  focusChat: vi.fn(() => true),
-}));
 
 (globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -41,11 +34,6 @@ const click = (target: HTMLElement) =>
   act(() => {
     target.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
   });
-
-beforeEach(() => {
-  vi.mocked(requestFocus).mockClear();
-  vi.mocked(focusChat).mockClear();
-});
 
 afterEach(() => {
   act(() => root?.unmount());
@@ -96,7 +84,6 @@ describe('AppShell navbar', () => {
   it('marks the Dashboard link as the current page on #/app', () => {
     const el = mount('#/app');
     expect(link(el, 'Dashboard')!.getAttribute('aria-current')).toBe('page');
-    expect(link(el, 'Ask EcoTrack')!.hasAttribute('aria-current')).toBe(false);
   });
 
   it('has no "On this page" navigation', () => {
@@ -105,26 +92,12 @@ describe('AppShell navbar', () => {
     expect(el.textContent).not.toContain('On this page');
   });
 
-  it('Ask EcoTrack requests chat focus when clicked from another route', () => {
-    const el = mount('#/account');
-    const ask = link(el, 'Ask EcoTrack')!;
-    expect(ask.getAttribute('href')).toBe('#/app');
-    click(ask);
-    expect(requestFocus).toHaveBeenCalledWith('chat');
-    expect(focusChat).not.toHaveBeenCalled();
-  });
-
-  it('Ask EcoTrack focuses the chat in place on the dashboard and closes the menu', () => {
+  it('has no Ask EcoTrack link: the chat is the floating icon', () => {
     const el = mount('#/app');
-    const btn = menuButton(el);
-    click(btn);
-    const event = new MouseEvent('click', { bubbles: true, cancelable: true });
-    act(() => {
-      link(el, 'Ask EcoTrack')!.dispatchEvent(event);
-    });
-    expect(event.defaultPrevented).toBe(true);
-    expect(focusChat).toHaveBeenCalledTimes(1);
-    expect(requestFocus).not.toHaveBeenCalled();
-    expect(btn.getAttribute('aria-expanded')).toBe('false');
+    expect(link(el, 'Ask EcoTrack')).toBeUndefined();
+    expect([...el.querySelectorAll('nav[aria-label="Main"] a')].map((a) => a.textContent?.trim())).toEqual([
+      'Home',
+      'Dashboard',
+    ]);
   });
 });

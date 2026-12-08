@@ -2,7 +2,6 @@ import { useId, useMemo } from 'react';
 import type { DataStore } from '../../data/dataStore';
 import { GuestModeNotice } from '../../auth/AccountControls';
 import { useAppState } from '../../state';
-import { AskEcoTrack } from '../assistant/AskEcoTrack';
 import { EntryForm } from '../EntryForm';
 import { newestFirst } from '../entrySummary';
 import { CategoryBreakdownChart } from './CategoryBreakdownChart';
@@ -21,9 +20,9 @@ export interface GuestDashboardProps {
 }
 
 /**
- * The guest "Footprint calculator": pick a period, add usage, see the total, what drives it, ways to
- * cut it, the activities and the data action, with Ask EcoTrack beside the form. DOM order is the
- * reading order on small screens; from 1024px the form and the chat move to the right rail.
+ * The guest "Footprint calculator": pick a period, add usage, see the total and what drives it, then the
+ * AI recommendations, the activities and the data action. DOM order is the reading order; from 1024px
+ * the total and the form sit side by side, with what drives it under the total.
  */
 export function GuestDashboard({ store }: GuestDashboardProps) {
   return (
@@ -48,39 +47,37 @@ function GuestDashboardContent({ store }: GuestDashboardProps) {
         <FactorTableNotice />
       </div>
 
-      <DashboardSection title="footprint">
-        <FootprintHeadline />
-      </DashboardSection>
+      <div className={`dash-lead${hasEntries ? '' : ' dash-lead--solo'}`}>
+        <div className="dash-result">
+          <DashboardSection title="footprint">
+            <FootprintHeadline />
+          </DashboardSection>
+        </div>
 
-      <div className="dash-rail">
         <div id="entry-form" className="dash-form">
           <EntryForm store={store} heading="Add an activity" defaultPeriod={period} />
         </div>
-        <AskEcoTrack variant="inline" />
+
+        {hasEntries && (
+          <section className="dash-card drivers-card dash-drivers" aria-labelledby={driversId}>
+            <h2 className="dash-title" id={driversId}>
+              What drives it
+            </h2>
+            <div className="drivers">
+              <DashboardSection title="category breakdown">
+                <CategoryBreakdownChart />
+              </DashboardSection>
+              <DashboardSection title="top sources">
+                <ContributorList />
+              </DashboardSection>
+            </div>
+          </section>
+        )}
       </div>
 
-      {hasEntries && (
-        <section className="dash-card drivers-card" aria-labelledby={driversId}>
-          <h2 className="dash-title" id={driversId}>
-            What drives it
-          </h2>
-          <div className="drivers">
-            <DashboardSection title="category breakdown">
-              <CategoryBreakdownChart />
-            </DashboardSection>
-            <DashboardSection title="top sources">
-              <ContributorList />
-            </DashboardSection>
-          </div>
-        </section>
-      )}
-
-      {hasEntries && (
-        <DashboardSection title="ways to cut it">
-          <RecommendationList variant="period" />
-        </DashboardSection>
-      )}
-
+      <DashboardSection title="AI recommendations">
+        <RecommendationList variant="period" />
+      </DashboardSection>
       {(hasEntries || pending?.listKey === 'activities') && (
         <DashboardSection title="your activities">
           <section className="dash-card" aria-labelledby={activitiesId}>

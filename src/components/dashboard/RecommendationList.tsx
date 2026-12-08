@@ -6,6 +6,7 @@ import { useAppState } from '../../state';
 import { CategoryIcon } from '../CategoryIcon';
 import { CATEGORY_META } from '../categoryMeta';
 import { CheckIcon, SparkleIcon } from '../icons';
+import { focusEntryForm } from './focusEntryForm';
 import './recommendationList.css';
 
 const VISIBLE = 3;
@@ -35,12 +36,14 @@ export interface RecommendationListProps {
 }
 
 /**
- * Recommendation cards with adopt/dismiss actions and the projected footprint and reduction
+ * The "AI recommendations" section: shown after the usage entry flow. Before any usage exists it
+ * holds a short prompt to add usage instead of cards. Recommendation cards with adopt/dismiss actions and the projected footprint and reduction
  * after adoption (Req 5.3, 5.9, 5.10, 6.1, 6.3). The list comes from app state: AI suggestions
  * when they are available, else the rule-based ones with a notice saying why.
  */
 export function RecommendationList({ variant = 'period' }: RecommendationListProps = {}) {
   const {
+    entries,
     filteredRecommendations,
     adoptedIds,
     projection,
@@ -63,10 +66,24 @@ export function RecommendationList({ variant = 'period' }: RecommendationListPro
   const visible = expanded ? filteredRecommendations : filteredRecommendations.slice(0, VISIBLE);
   const hiddenCount = filteredRecommendations.length - VISIBLE;
 
+  if (entries.length === 0) {
+    return (
+      <section className="rl rl--no-usage dash-card" aria-labelledby={headingId}>
+        <h2 id={headingId} className="rl-title">
+          AI recommendations
+        </h2>
+        <p className="rl-empty">Add your usage above and EcoTrack will suggest ways to cut it, based on what you enter.</p>
+        <button type="button" className="dash-button" onClick={focusEntryForm}>
+          Add usage
+        </button>
+      </section>
+    );
+  }
+
   return (
     <section className="rl dash-card" aria-labelledby={headingId}>
       <h2 id={headingId} className="rl-title">
-        Ways to cut it
+        AI recommendations
       </h2>
 
       {variant === 'period' && categoryFilter && (
